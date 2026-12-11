@@ -1,32 +1,26 @@
 ---
 import ThemeArtwork from './ThemeArtwork.astro';
 
-const steps = [
+const examples = [
   {
-    num: '01',
-    tag: 'Read',
-    title: 'Start with the system.',
-    body: 'Long-running platforms already have rules. Before I design anything, I read the code, content, and analytics to see what the system actually does.',
+    title: 'Trace what a change touches',
+    body: 'At MagTek, I check which sites use a shared component and how the content is entered before I change its markup.',
     href: '/work/magtek-platform',
     link: 'MagTek platform',
     art: 'read_constraints',
   },
   {
-    num: '02',
-    tag: 'Pick',
-    title: 'Choose the structure.',
-    body: "A lot of bugs come from a structure that doesn't fit the work. I choose the components, data model, and prompt structure once, then reuse them.",
+    title: 'Put validation in one place',
+    body: 'The VIN reader and the vehicle records client use the same VIN validation code. A fix reaches both without a second implementation.',
     href: '/work/vinplain',
     link: 'vinplain',
     art: 'shared_system',
   },
   {
-    num: '03',
-    tag: 'Use',
-    title: 'Use AI carefully.',
-    body: 'I keep prompts in source, validate the output, and put deterministic checks before the model. I use AI only where the result can be reviewed and shipped.',
-    href: '/work/chatobd2',
-    link: 'ChatOBD2, in QA',
+    title: 'Show which checks answered',
+    body: 'I replay a partial scan in OBD Reader and check that the report keeps both the code it received and the unanswered check.',
+    href: '/work/obd-reader/',
+    link: 'OBD Reader',
     art: 'reviewed_output',
   },
 ];
@@ -38,18 +32,14 @@ interface Props {
 const { class: className = '', headingLevel = 'h2' } = Astro.props;
 const Heading = headingLevel;
 ---
-<ol class:list={['method-list', className]}>
-  {steps.map(step => (
+<ul class:list={['method-list', className]} role="list">
+  {examples.map(example => (
     <li class="method-step">
       <div class="method-copy">
-        <div class="method-step-head">
-          <span class="method-num">{step.num}</span>
-          <span class="method-tag">{step.tag}</span>
-        </div>
-        <Heading class="method-title">{step.title}</Heading>
-        <p class="method-body">{step.body}</p>
-        <a class="method-link" href={step.href} data-track="cta_click" data-track-cta="method-project">
-          {step.link}
+        <Heading class="method-title">{example.title}</Heading>
+        <p class="method-body">{example.body}</p>
+        <a class="method-link" href={example.href} data-track="cta_click" data-track-cta="method-project">
+          {example.link}
           <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path d="M3 13L13 3M13 3H5M13 3v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
@@ -57,14 +47,14 @@ const Heading = headingLevel;
       </div>
       <ThemeArtwork
         class="method-art"
-        light={`/brand-system/illustrations/${step.art}_light.svg`}
-        dark={`/brand-system/illustrations/${step.art}_dark.svg`}
+        light={`/brand-system/illustrations/${example.art}_light.svg`}
+        dark={`/brand-system/illustrations/${example.art}_dark.svg`}
         width={400}
         height={320}
       />
     </li>
   ))}
-</ol>
+</ul>
 
 <style>
   .method-list {
@@ -76,53 +66,29 @@ const Heading = headingLevel;
   .method-step {
     display: grid;
     grid-template-columns: 1fr;
-    gap: var(--space-6);
+    gap: var(--space-2);
     align-items: center;
-    padding-block: var(--space-8);
+    padding-block: var(--space-6);
     border-top: 1px solid var(--color-border);
   }
 
   @media (min-width: 760px) {
     .method-step {
-      grid-template-columns: minmax(0, 1fr) minmax(280px, 400px);
-      gap: var(--space-16);
-      padding-block: var(--space-10);
+      grid-template-columns: minmax(0, 1fr) minmax(200px, 280px);
+      gap: var(--space-10);
     }
-    .method-step:nth-child(even) .method-copy { order: 2; }
-    .method-step:nth-child(even) .method-art { order: 1; }
   }
 
   .method-copy {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: var(--space-2);
     max-width: 62ch;
-  }
-
-  .method-step-head {
-    display: flex;
-    align-items: center;
-    gap: var(--space-4);
-  }
-
-  .method-num {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--color-accent);
-  }
-
-  .method-tag {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--color-text-muted);
-    letter-spacing: .04em;
   }
 
   .method-title {
     font-family: var(--font-display);
-    font-size: clamp(26px, 3.2vw, 38px);
+    font-size: clamp(22px, 2.8vw, 32px);
     font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1.08;
@@ -155,8 +121,14 @@ const Heading = headingLevel;
   .method-link:hover { border-color: var(--color-accent); }
 
   .method-art {
-    justify-self: center;
-    width: min(100%, 400px);
+    width: min(100%, 220px);
+  }
+
+  @media (min-width: 760px) {
+    .method-art {
+      justify-self: end;
+      width: min(100%, 280px);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -1,20 +1,19 @@
 ---
 title: MagTek Platform
-short: 100% full-stack ownership across all eleven MagTek sites.
+short: I own the shared web platform behind eleven MagTek sites.
+summary: I built more than 100 shared Razor partials. The hero partial is used on about 30 pages, including the homepage, hardware categories, and support.
 category: Platform work
 keyFocus:
   - Full-stack platform ownership
   - Razor component systems
-  - System evolution under constraints
-role: Full-stack Platform Ownership
-period: Current
-status: Live, ongoing
-scope: All 11 sites on the shared platform, 100% full-stack ownership
+  - Incremental production migrations
+role: Full-stack platform ownership
+period: 2022 to present
+status: In production
+scope: MagTek.com, Magensa, hardware, support, and related sites
 facts:
   - label: Sites on shared platform
     value: '11'
-  - label: Full-stack ownership
-    value: '100%'
   - label: Shared components built
     value: '100+'
   - label: Component substrate
@@ -26,8 +25,8 @@ placeholder:
   sublabel: Multi-Site UX System
   angle: 135
   labelTone: dark
-coverImage: /images/magtek/homepage.webp
-coverAlt: MagTek homepage. "Secure Transactions. More than just payments." Metric story showing $11B processed annually, 1.8s transaction speed, 99.9% uptime, with a photo of a collaborating team.
+coverImage: /images/magtek/poster.webp
+coverAlt: MagTek case-study poster with live captures of its homepage and the Magensa payment gateway page.
 featured: true
 order: 4
 engagement: work
@@ -40,82 +39,39 @@ stack:
   - JavaScript / jQuery
   - Bootstrap
   - Component-based design systems
-roleShort: Full-stack Platform Ownership
-coverCaption: MagTek · multi-site platform homepage and metric story.
-coverWidth: 3434
-coverHeight: 2166
+roleShort: Full-stack platform ownership
+coverCaption: MagTek.com and the Magensa payment gateway page on the shared web platform.
+coverWidth: 1600
+coverHeight: 1000
 
-ogImage: /brand-system/open_graph/magtek_light.png
-ogAlt: MagTek Platform / Moe Qadan
+ogImage: /og/magtek-platform.jpg
+ogAlt: The MagTek and Magensa websites.
 ---
 
 ## The setting
 
-I own 100% of the full stack across all eleven MagTek sites on the shared platform: MagTek.com, Magensa, the hardware product line, the support portal, and the related properties. The platform is a long-running ASP.NET MVC system that can't be rewritten. The job is to understand it, stabilize it, and change it in place.
+MagTek.com, Magensa, the hardware catalog, and the support portal run on the same ASP.NET MVC application. I own the full stack across that platform and its eleven sites. Customers use the sites to evaluate hardware, find integrations, and get help with products already in use.
+
+MagTek reports $11 billion in annual transaction volume across MagTek and Magensa solutions and 99.9% uptime for Magensa cloud services. [MagTek company figures](https://www.magtek.com/)
 
 ## The full stack
 
-I work across the application layer: ASP.NET MVC and C#, Razor views and typed partials, Entity Framework data access, CSS and design tokens, front-end code, and production migrations. A change that needs a controller, a view model, a query, a template, or a stylesheet stays in the same workstream.
-
-The platform is production-critical. I keep the existing stack coherent while it changes under live traffic.
+I work in the C# controllers, Razor views, and Entity Framework data layer as well as the frontend. For a change to a product page, I can update the query and typed view model that feed the page, build the layout, and handle the production migration.
 
 ## What platform work means
 
-A change is usually a pattern that has to work on every existing page and every future one.
-
-That includes:
-
-- A shared component library on Razor partials. Detailed below.
-- A rebuilt CSS foundation built on design tokens.
-- Navigation patterns that work across properties that were never designed to share an identity.
-- Performance work that respects the integrations the business depends on.
-
-Most of this work is invisible when it works.
+A customer arriving from search should be able to compare hardware categories without going back through the main menu. I use the same product-page structure and sticky category navigation on the card reader, OEM component, check scanner, and issuance pages. Each page retains its own product photography and buyer information. Magensa shares the application and web components while keeping its own brand and navigation.
 
 ## A component library on Razor partials
 
-ASP.NET MVC doesn't ship a native component model. Razor partials do, if you treat them as components instead of as include directives.
+I extracted recurring markup into a library of more than 100 shared Razor partials. It includes buttons and breadcrumbs, content blocks such as metrics and comparison tables, and full product-page layouts. Typed view models make each partial’s inputs visible where it’s used, so a change to an input can surface in a build before deployment.
 
-The library now sits at **100+ shared components**: primitives (button, card, badge, breadcrumb, sticky sub-nav), content blocks (hero, metric row, comparison table, feature grid, callout), and layout shells (page chrome, product-page templates).
-
-Each one is:
-
-- **Modular.** One responsibility per partial. The card is the card. The hero is the hero. Nothing knows about anything it doesn't have to.
-- **Strongly-typed.** Every partial declares a ViewModel. Calling it from a Razor view is type-checked, the parameters are visible to IntelliSense, and a missing required field is a build error rather than a runtime surprise.
-- **Dynamic.** Partials take parameters, render conditional regions, and compose. A hero can wrap a CTA component which wraps a button component, and the consuming view gets the typed contract for the whole stack.
-- **Reusable.** The same hero partial drives the homepage, every product category page, the support portal landing, and Magensa's surfaces. Once with brand variants, once with structural variants, never duplicated in markup.
-
-That is what makes a single change reach many pages. Updating the spacing on the hero updates ~30 surfaces at once. Renaming a CTA prop is a compile-time error in every consumer until it's fixed. The platform becomes a system instead of a stack of one-off pages.
-
-Most of the work was extracting patterns that already existed, turning them into partials with sensible defaults, then moving consumers without touching production traffic.
+The hero partial is used on about thirty surfaces, including the homepage, hardware category pages, and the support portal. Updating spacing in the partial reaches those pages together. The individual pages still provide their own copy, imagery, and actions.
 
 ## Modernization at the system level
 
-Every public surface across MagTek and the related sites runs on the application layer, components, tokens, layout primitives, and conventions I built and own. A change at the system level propagates everywhere at once. A new visual treatment lands across the whole platform without a single per-page edit. A renamed prop is a compile-time error in every consumer until it's fixed.
-
-Mechanically:
-
-- **CSS rebuilt as a real design system.** Spacing, color, type, radius, shadow, motion, all pulled into tokens. Surfaces adopt them incrementally on their own timeline. No flag day, no rewrite, just compounding consistency as each surface migrates.
-- **Layout primitives instead of bespoke layouts.** A small set of layout shells (page chrome, content rails, sticky sub-nav scaffolds, card grids) replaces a long tail of one-off CSS. The same shells run the marketing surfaces, the product line, the subsidiary brand, the support portal, the developer pages.
-- **Navigation across sites.** Header behavior on scroll, breadcrumbs, sticky horizontal sub-navs, mobile drawers. Built once and used across properties that were never designed to share an identity.
-- **Typed components.** Every shared component declares a ViewModel; every consumer is type-checked at build. A missing field becomes a build error instead of a runtime surprise.
-- **Reusable patterns.** Comparison rows, metric stories, callouts, feature grids, hero variants, and CTA blocks. The partials make them easy to drop in, so the same content can render in dozens of places without copy-paste.
-- **Migrations.** Most of the hours go into extracting patterns from existing markup safely, moving consumers over, and keeping production traffic running.
-- **SEO, analytics, and redirects.** Internal links, sitemaps, structured data, event names, and 301 maps, all sequenced so crawlers and dashboards don't see a break while the system changes.
-- **Performance.** Asset budgets, the render path, image strategy, and less JavaScript. The sites serve real customers on real connections.
-
-The screenshots below show it on specific pages.
+I pulled spacing, color, typography, and motion into CSS tokens and moved existing pages onto them in stages. Shared page shells handle content width, card grids, and sticky navigation. As each page moves over, I check the assets it loads, the URLs it links to, and the events it records. Redirect maps, sitemaps, and structured data change alongside the pages they describe.
 
 ## Working with constraints
 
-Long-running systems are risky to change. I make changes in small steps and test them against production behavior.
-
-One example. The homepage hero ran a six-slide rotating carousel that nobody finished. The straight design call was killing the slider and replacing it with a static hero on a single message. The harder problem was around it: the half-dozen marketing surfaces sized to the carousel's dimensions, the analytics taxonomy that named events by slide number, the stakeholders who'd argued for "their" slide. The work was sequencing it. Build the static hero on a parallel route first, run it as a measurable comparison against the live page, migrate the dependent surfaces one at a time, then retire the carousel last so nothing pointed at a dead artifact.
-
-The design decision was a single static hero with one message. The harder design decision was about how to land it without breaking the system around it.
-
-Other work that mattered most:
-
-- Replacing a cluster of one-off layouts with a small set of layout primitives, without touching production traffic.
-- Moving spacing, color, and type into tokens that the rest of the platform could adopt incrementally on its own timeline.
-- Sequencing navigation changes so internal links, SEO, and analytics didn't drift during the transition.
+The homepage used a six-slide carousel. Several marketing pages were sized around it, and analytics events identified each slide by number. I built a static hero around one message on a separate route so we could compare it against the live page. I then moved the dependent pages and their reporting over in stages and removed the carousel once its references were gone.

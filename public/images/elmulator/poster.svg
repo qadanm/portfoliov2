@@ -54,7 +54,7 @@
     </g>
   </g>
 
-  <!-- ── Right column: terminal ────────────────────────────────────── -->
+  <!-- Adapter capabilities -->
   <g transform="translate(704,196)">
     <rect x="0" y="0" width="490" height="408" rx="16" fill="#0d1117" stroke="#26324a"/>
     <rect x="0" y="0" width="490" height="44" rx="16" fill="#131a26"/>
@@ -62,27 +62,21 @@
     <circle cx="26" cy="22" r="6" fill="#ff5f56"/>
     <circle cx="48" cy="22" r="6" fill="#ffbd2e"/>
     <circle cx="70" cy="22" r="6" fill="#27c93f"/>
-    <text x="245" y="27" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="14" fill="#6d7a90">iOS OBD2 tests in CI</text>
+    <text x="245" y="28" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="18" fill="#a0aec4">elmulator</text>
 
-    <g font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="17">
-      <text x="26" y="96"><tspan fill="#58a6ff">$</tspan><tspan fill="#d3dae6" dx="10">swift test</tspan></text>
+    <g font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="24">
+      <text x="30" y="113" fill="#e8f0fc" font-size="30" font-weight="700">Scripted ELM327</text>
 
-      <text x="26" y="140" fill="#8b98ad" font-size="14.5">◇ scripted ELM327 · mock BLE · no radio</text>
+      <text x="30" y="172"><tspan fill="#66a6ff">›</tspan><tspan fill="#c9d4e5" dx="12">Mock Bluetooth LE</tspan></text>
+      <text x="30" y="228"><tspan fill="#66a6ff">›</tspan><tspan fill="#c9d4e5" dx="12">TCP server</tspan></text>
+      <text x="30" y="284"><tspan fill="#66a6ff">›</tspan><tspan fill="#c9d4e5" dx="12">JSON scenarios</tspan></text>
 
-      <text x="26" y="186"><tspan fill="#3fb950">✔</tspan><tspan fill="#c9d4e5" dx="12" font-size="15.5">connects over BLE, reads a stored P0420</tspan></text>
-      <text x="26" y="224"><tspan fill="#3fb950">✔</tspan><tspan fill="#c9d4e5" dx="12" font-size="15.5">reassembles a chunked reply</tspan></text>
-      <text x="26" y="262"><tspan fill="#3fb950">✔</tspan><tspan fill="#c9d4e5" dx="12" font-size="15.5">survives malformed adapter output</tspan></text>
-
-      <line x1="26" y1="292" x2="464" y2="292" stroke="#20293a"/>
-
-      <text x="26" y="330" font-weight="700"><tspan fill="#3fb950" font-size="18">✔  3 tests passed</tspan></text>
-      <text x="26" y="360" fill="#6d7a90" font-size="14">plain macOS runner, zero hardware</text>
+      <line x1="30" y1="314" x2="460" y2="314" stroke="#26324a"/>
     </g>
 
-    <!-- byte-parity chip -->
-    <g transform="translate(322,370)">
-      <rect x="0" y="0" width="142" height="28" rx="14" fill="#0f2036" stroke="#2f81f7" stroke-opacity="0.4"/>
-      <text x="71" y="19" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="12" fill="#66a6ff">Python == Swift</text>
+    <g transform="translate(30,337)">
+      <rect x="0" y="0" width="200" height="44" rx="22" fill="#0f2036" stroke="#2f81f7" stroke-opacity="0.4"/>
+      <text x="100" y="28" text-anchor="middle" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="21" fill="#66a6ff">Swift + Python</text>
     </g>
   </g>
 </svg>

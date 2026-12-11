@@ -3,1115 +3,280 @@ import BaseLayout from '@/components/layout/BaseLayout.astro';
 import QadanSignature from '@/components/brand/QadanSignature.astro';
 import { getCollection } from 'astro:content';
 
-// The CarSpotter timeline entry reads the project record rather than keeping
-// its own paragraph, so About cannot drift from the home card, the case study
-// header or the metadata. Source of truth: src/content/build/car-spotter.mdx.
-const carSpotter = (await getCollection('build')).find(p => p.slug === 'car-spotter');
-const cs = carSpotter?.data;
-const carSpotterAbout =
-  cs?.secondaryCopy?.about ??
-  'CarSpotter is my independent iPhone and iPad game, designed and engineered end to end.';
+const projects = await getCollection('build', ({ data }) => !data.draft);
+const independentApps = [
+  { slug: 'permit-path', description: 'I designed and built an iPhone and iPad app for California’s Class C knowledge test. Practice works offline, and explanations link to the relevant handbook section.' },
+  { slug: 'car-spotter', description: 'My daily car game starts with a cropped photograph and reveals the whole car after you guess. I built the game, its identity, and the tools I use to prepare new puzzles.', siteLabel: 'carspottergame.com' },
+  { slug: 'vinly', description: 'I built VINly to make public vehicle records easier to look up. The app reads a VIN from a photo on the phone and finds recalls, complaints, crash tests, fuel costs, and nearby listings.', siteLabel: 'vinly.dev' },
+  { slug: 'obd-reader' },
+].flatMap(({ slug, description, siteLabel }) => {
+  const project = projects.find(entry => entry.slug === slug);
+  return project ? [{ ...project.data, slug, description: description ?? project.data.secondaryCopy?.about ?? project.data.short, siteLabel }] : [];
+});
 ---
 
 <BaseLayout
   title="About"
-  description="About Moe Qadan, a full-time UX developer at MagTek working full-stack with a frontend focus in Los Angeles. In his free time he builds apps and websites, almost always about cars."
-  keywords={[
-    'Moe Qadan',
-    'about',
-    'UX engineer',
-    'frontend engineer',
-    'design engineer',
-    'web experience',
-    'design systems',
-    'background',
-    'creative technologist',
-    'Los Angeles',
-  ]}
+  description="Moe Qadan is a Los Angeles UX developer who works on MagTek’s web platform and designs and builds independent iOS apps, including PermitPath and CarSpotter."
+  keywords={['Moe Qadan', 'UX developer', 'frontend engineer', 'design engineer', 'design systems', 'Los Angeles']}
   image="/brand-system/open_graph/about_light.png"
-  imageAlt="Moe Qadan. / Moe Qadan"
+  imageAlt="Moe Qadan"
 >
-  <div class="about">
-
-    <header class="about__hero">
-      <div class="container-site">
-        <div class="about__hero-grid">
-          <div class="about__hero-copy">
-            <div class="about__sxn">
-              <span class="q-cut" aria-hidden="true"></span>
-              <span class="about__sxn-label">Profile</span>
-              <span class="about__sxn-meta">UX developer at MagTek</span>
-            </div>
-
-            <h1 class="about__title">
-              <span class="vhidden">Moe Qadan.</span>
-              <QadanSignature />
-            </h1>
-            <p class="about__hero-sub">
-              I'm a full-time UX developer at MagTek. Full-stack, mostly
-              frontend, based in Los Angeles. In my free time I build apps
-              and websites that interest me, almost always about cars.
-            </p>
-
-            <div class="about__id-strip">
-              <a href="/contact" class="about__id-status" aria-label="Send a message">
-                <span class="about__id-status-dot" aria-hidden="true"></span>
-                Send a message
-              </a>
-              <span class="about__id-sep" aria-hidden="true">/</span>
-              <span class="about__id-loc">Los Angeles, CA</span>
-              <span class="about__id-sep" aria-hidden="true">/</span>
-              <a href="mailto:moe@qadan.co" class="about__id-mail">moe@qadan.co</a>
-            </div>
-          </div>
-
-          <aside class="about__hero-portrait">
-            <div class="about__portrait-frame">
-              {/* Stage layers behind the figure: backlight + grounding plinth.
-                  These keep the all-black wardrobe from sinking into the dark
-                  background. */}
-              <div class="about__portrait-stage" aria-hidden="true">
-                <span class="about__portrait-glow"></span>
-                <span class="about__portrait-plinth"></span>
-              </div>
-
-              <img
-                src="/images/portrait/qadan-portrait.webp"
-                alt="Portrait of Moe Qadan"
-                width="1122"
-                height="1402"
-                fetchpriority="high"
-                decoding="async"
-                class="about__portrait-img"
-              />
-
-            </div>
-          </aside>
+  <header class="about__hero">
+    <div class="container-site about__hero-grid">
+      <div class="about__intro">
+        <h1>
+          <span class="vhidden">Moe Qadan</span>
+          <QadanSignature />
+        </h1>
+        <p class="about__lead">
+          I’m a UX developer in Los Angeles. At MagTek, I look after eleven sites on a shared web
+          platform. On my own time I build iOS apps, usually about cars.
+        </p>
+        <div class="about__contact">
+          <a class="about__primary" href="/contact/">Send a message</a>
+          <a class="about__inline-link" href="mailto:moe@qadan.co">moe@qadan.co</a>
         </div>
       </div>
-    </header>
 
-    <div class="container-site about__body">
-      <div class="about__main">
-        {/* What I'm best at */}
-        <section class="about__section">
-          <header class="about__sxn about__sxn--inner">
-            <span class="about__sxn-label">Work</span>
-          </header>
-          <h2 class="about__h2">What I do.</h2>
-          <ul class="about__bullets">
-            <li>I own the full stack for MagTek's eleven sites: C#/ASP.NET MVC, Razor, Entity Framework, the design system, frontend, SEO, performance, and accessibility. See the <a href="/work/magtek-platform">MagTek case study</a>.</li>
-            <li>I modernize platforms that can't be rewritten. I work in small steps so live traffic and integrations keep running. See <a href="/work/financial-platforms">Advisor Platforms</a>.</li>
-            <li>I build AI features with prompts in source, schema-checked output, and deterministic logic before the model call. <a href="/work/vinly">VINly</a> reads the VIN on the device with no model. <a href="/work/chatobd2">ChatOBD2</a> is in QA and field testing.</li>
-          </ul>
-        </section>
-
-        {/* Background */}
-        <section class="about__section">
-          <header class="about__sxn about__sxn--inner">
-            <h2 class="about__sxn-label">Background</h2>
-            <span class="about__sxn-meta">2018 to present</span>
-          </header>
-
-          <ol class="about__career">
-            <li class="about__career-item about__career-item--current about__career-item--flagship">
-              <header class="about__career-head">
-                <span class="about__career-status">
-                  <span class="about__career-status-dot"></span>
-                  Current
-                </span>
-                <h3 class="about__career-title">{cs?.title ?? 'CarSpotter'}</h3>
-                <span class="about__career-period">{cs?.period ?? '2026–present'}</span>
-              </header>
-              <p class="about__career-desc">{carSpotterAbout}</p>
-              <p class="about__career-links">
-                <a href="https://apps.apple.com/app/carspotter-daily-car-game/id6777868215" target="_blank" rel="noopener" data-track="cta_click" data-track-cta="about-appstore" data-track-project="car-spotter">App Store ↗</a>
-                <span aria-hidden="true">·</span>
-                <a href="https://carspottergame.com" target="_blank" rel="noopener" data-track="cta_click" data-track-cta="about-site" data-track-project="car-spotter">carspottergame.com ↗</a>
-              </p>
-            </li>
-
-            <li class="about__career-item about__career-item--current about__career-item--flagship">
-
-              <header class="about__career-head">
-                <span class="about__career-status">
-                  <span class="about__career-status-dot"></span>
-                  Current
-                </span>
-                <h3 class="about__career-title">VINly</h3>
-                <span class="about__career-period">2026</span>
-              </header>
-              <p class="about__career-desc">
-                Founder, sole designer and engineer. An iOS app that reads
-                a VIN and returns the car's public safety record for free:
-                recalls, owner complaints, crash tests, fuel cost, and
-                nearby listings. Every VIN is check-digit validated on the
-                device before a lookup, and the photo never leaves the
-                phone. Live on the App Store.
-              </p>
-              <p class="about__career-links">
-                <a href="https://apps.apple.com/us/app/vinly-buyer-reports/id6774041303" target="_blank" rel="noopener" data-track="cta_click" data-track-cta="about-appstore" data-track-project="vinly">App Store ↗</a>
-                <span aria-hidden="true">·</span>
-                <a href="https://vinly.dev" target="_blank" rel="noopener" data-track="cta_click" data-track-cta="about-site" data-track-project="vinly">vinly.dev ↗</a>
-              </p>
-            </li>
-
-            <li class="about__career-item about__career-item--current about__career-item--flagship">
-
-              <header class="about__career-head">
-                <span class="about__career-status">
-                  <span class="about__career-status-dot"></span>
-                  Current
-                </span>
-                <h3 class="about__career-title">ChatOBD2</h3>
-                <span class="about__career-period">2025 to present</span>
-              </header>
-              <p class="about__career-desc">
-                Founder, sole designer and engineer. I built the mobile
-                app, marketing site, developer portal, and prompt pipeline.
-                It turns vehicle data into a plain-language diagnosis the
-                driver can act on. In QA and field testing; not yet
-                publicly released.
-              </p>
-            </li>
-
-            <li class="about__career-item about__career-item--current about__career-item--platform">
-
-              <header class="about__career-head">
-                <span class="about__career-status">
-                  <span class="about__career-status-dot"></span>
-                  Current
-                </span>
-                <h3 class="about__career-title">MagTek</h3>
-                <span class="about__career-period">Now</span>
-              </header>
-              <p class="about__career-desc">
-                I own 100% of the full stack across all eleven MagTek sites:
-                MagTek.com, Magensa, the hardware product line, the support
-                portal, and the related properties on the shared ASP.NET MVC
-                codebase. That includes C#, Razor views and typed partials,
-                Entity Framework data access, the CSS foundation, front-end
-                code, and production migrations. I built a 100+ component
-                Razor library and rebuilt the CSS as design tokens.
-              </p>
-            </li>
-
-            <li class="about__career-item about__career-item--product">
-
-              <header class="about__career-head">
-                <span class="about__career-status about__career-status--past">Past</span>
-                <h3 class="about__career-title">InvestCloud</h3>
-                <span class="about__career-period">Earlier</span>
-              </header>
-              <p class="about__career-desc">
-                I built advisor and customer portals for <strong>50+ wealth
-                and banking institutions</strong> on InvestCloud's
-                multi-tenant framework: Chase, Cetera, Northwestern Mutual,
-                Voya, Silicon Valley Bank, East West Bank, and others. Each
-                institution had its own branding and dense data layouts. I
-                contributed to or led more than fifty production deploys.
-              </p>
-            </li>
-          </ol>
-        </section>
-
-      </div>
-
-      {/* Right column aside */}
-      <aside class="about__aside">
-        <div class="about__card about__card--current">
-
-          <header class="about__card-head">
-            <h3 class="about__card-title">Currently</h3>
-          </header>
-
-          <ul class="about__card-list">
-            <li>
-              <span class="about__card-key">Focus</span>
-              <span class="about__card-val">Full-stack, mostly frontend. Design systems, long-running platforms, and AI features.</span>
-            </li>
-            <li>
-              <span class="about__card-key">Building</span>
-              <span class="about__card-val about__card-val--building">
-                <a href="/work/car-spotter">CarSpotter</a>,
-                <a href="/work/vinly">VINly</a>,
-                <a href="/work/chatobd2">ChatOBD2</a>,
-                <a href="/work/magtek-platform">MagTek</a>
-              </span>
-            </li>
-            <li>
-              <span class="about__card-key">Based in</span>
-              <span class="about__card-val">Los Angeles, California</span>
-            </li>
-          </ul>
-        </div>
-
-        <div class="about__card about__card--reach">
-
-          <header class="about__card-head">
-            <h3 class="about__card-title">Reach out</h3>
-          </header>
-          <p class="about__card-note">
-            Project questions, design or engineering conversations. Email works too.
-          </p>
-          <a href="/contact" class="about__card-cta">
-            Get in touch
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </a>
-        </div>
-      </aside>
+      <img
+        src="/images/portrait/qadan-portrait.webp"
+        alt="Portrait of Moe Qadan"
+        width="1122"
+        height="1402"
+        fetchpriority="high"
+        decoding="async"
+        class="about__portrait"
+      />
     </div>
+  </header>
+
+  <div class="container-site about__body">
+    <section class="about__section" aria-labelledby="about-platforms">
+      <h2 class="about__h2" id="about-platforms">Platform work</h2>
+
+      <article class="about__entry">
+        <h3 class="about__h3"><a href="/work/magtek-platform/">MagTek</a></h3>
+        <p class="about__role">UX developer</p>
+        <p>
+          I own the full stack across MagTek’s eleven sites, including Magensa and the support portal.
+          I work in C#, ASP.NET MVC, Razor, and Entity Framework, and handle frontend performance,
+          search, accessibility, and production migrations.
+        </p>
+        <p>I built a library of more than 100 Razor components and moved the shared CSS onto design tokens.</p>
+      </article>
+
+      <article class="about__entry">
+        <h3 class="about__h3"><a href="/work/financial-platforms/">InvestCloud</a></h3>
+        <p class="about__role">Frontend development</p>
+        <p>
+          I built advisor and customer portals for more than 50 wealth and banking institutions,
+          including Chase, Northwestern Mutual, and East West Bank. Each had its own branding and
+          data layouts on InvestCloud’s shared framework.
+        </p>
+        <p>I contributed to or led more than fifty production deployments.</p>
+      </article>
+
+      <a href="/approach/" class="about__inline-link about__approach-link">How I work</a>
+    </section>
+
+    <section class="about__section" aria-labelledby="about-apps">
+      <h2 class="about__h2" id="about-apps">Independent apps</h2>
+      {independentApps.map(project => (
+        <article class="about__entry">
+          <h3 class="about__h3">
+            <a href={`/work/${project.slug}/`}>{project.title}</a>
+          </h3>
+          <p>{project.description}</p>
+          {(project.appStoreUrl || project.siteLabel) && (
+            <div class="about__app-links">
+              {project.appStoreUrl && (
+                <a
+                  class="about__inline-link"
+                  href={project.appStoreUrl}
+                  aria-label={`App Store: ${project.title}`}
+                  data-track="cta_click"
+                  data-track-cta="about-appstore"
+                  data-track-project={project.slug}
+                >App Store</a>
+              )}
+              {project.siteUrl && project.siteLabel && (
+                <a
+                  class="about__inline-link"
+                  href={project.siteUrl}
+                  data-track="cta_click"
+                  data-track-cta="about-site"
+                  data-track-project={project.slug}
+                >{project.siteLabel}</a>
+              )}
+            </div>
+          )}
+        </article>
+      ))}
+    </section>
   </div>
 </BaseLayout>
 
 <style>
-  .about {
-    position: relative;
-  }
-
-
-
   .about__hero {
-    position: relative;
-    padding-top: calc(60px + var(--space-10));
-    padding-bottom: var(--space-10);
-    border-bottom: 1px solid var(--color-border-subtle);
-    margin-bottom: var(--space-10);
+    padding-block: calc(var(--qh-header-offset) + var(--space-8)) var(--space-10);
+    border-bottom: 1px solid var(--color-border);
   }
 
-  @media (min-width: 768px) {
-    .about__hero {
-      padding-top: calc(64px + var(--space-16));
-      padding-bottom: var(--space-12);
-      margin-bottom: var(--space-12);
-    }
-  }
-
-  /* Shared section-head pattern */
-  .about__sxn {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: var(--space-5);
-    flex-wrap: wrap;
-  }
-
-  .about__sxn--inner {
-    margin-bottom: var(--space-5);
-  }
-
-
-  .about__sxn-label {
-    font-family: var(--font-body);
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--color-text);
-  }
-
-  .about__sxn-rule {
-    flex: 1;
-    height: 1px;
-    background: linear-gradient(to right, var(--color-border), transparent);
-    min-width: 32px;
-  }
-
-  .about__sxn-meta {
-    margin-left: auto;
-    font-family: var(--font-body);
-    font-size: 11px;
-    color: var(--color-text-subtle);
-    white-space: nowrap;
-  }
-
-  .about__title {
-    font-family: var(--font-display);
-    font-size: clamp(48px, 11vw, 96px);
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    line-height: 1.02;
-    color: var(--color-text);
-    max-width: 18ch;
-    margin-bottom: var(--space-5);
-  }
-
-  .about__hero-sub {
-    font-size: clamp(16px, 1.7vw, 19px);
-    line-height: 1.6;
-    color: var(--color-text-muted);
-    max-width: 62ch;
-    margin-bottom: var(--space-6);
-  }
-
-  /* Identity strip below the intro */
-  .about__id-strip {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px 14px;
-    font-size: 13px;
-    line-height: 1.4;
-    margin-top: var(--space-6);
-    padding-top: var(--space-5);
-    border-top: 1px solid var(--color-border-subtle);
-  }
-
-  .about__id-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 4px 11px 4px 10px;
-    border-radius: 9999px;
-    font-family: var(--font-body);
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--color-text);
-    background-color: var(--color-bg-elevated);
-    border: 1px solid var(--color-border);
-    text-decoration: none;
-    transition: background-color 150ms, border-color 150ms, color 150ms;
-  }
-
-  .about__id-status:hover {
-    color: var(--color-accent);
-    border-color: var(--color-accent);
-    background-color: var(--color-accent-dim);
-  }
-
-  .about__id-status-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background-color: var(--color-text-subtle);
-    transition: background-color 150ms;
-  }
-
-  .about__id-status:hover .about__id-status-dot {
-    background-color: var(--color-accent);
-  }
-
-  .about__id-sep {
-    color: var(--color-border-strong);
-    font-family: var(--font-body);
-    font-size: 11px;
-  }
-
-  .about__id-loc {
-    color: var(--color-text-muted);
-    font-family: var(--font-body);
-    font-size: 12px;
-  }
-
-  .about__id-mail {
-    color: var(--color-text);
-    font-family: var(--font-body);
-    font-size: 12px;
-    text-decoration: underline;
-    text-decoration-color: var(--color-border);
-    text-underline-offset: 3px;
-    transition: color 150ms, text-decoration-color 150ms;
-  }
-
-  .about__id-mail:hover {
-    color: var(--color-accent);
-    text-decoration-color: var(--color-accent);
-  }
-
-  /* Hero two-column: copy beside the portrait */
-  .about__hero-grid {
+  .about__hero-grid,
+  .about__body {
     display: grid;
-    grid-template-columns: 1fr;
     gap: var(--space-8);
   }
 
-  .about__hero-copy {
+  .about__intro {
     min-width: 0;
   }
 
-  @media (min-width: 640px) {
-    .about__hero-grid {
-      grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
-      gap: var(--space-8);
-      align-items: center;
-    }
+  .about__lead {
+    max-width: 43ch;
+    margin-block: var(--space-6) var(--space-4);
+    color: var(--color-text-muted);
+    font-size: clamp(17px, 2vw, 24px);
+    line-height: 1.55;
   }
 
-  @media (min-width: 880px) {
-    .about__hero-grid {
-      grid-template-columns: 1fr minmax(260px, 360px);
-      gap: clamp(var(--space-8), 5vw, var(--space-16));
-    }
-  }
-
-  /* Portrait — same designed-object fingerprint as the project cards:
-     bordered frame, accent backlight, grounding plinth, corner crosshairs.
-     The backlight + plinth + stacked drop-shadows are what stop the
-     all-black wardrobe from disappearing into the dark background. */
-  .about__hero-portrait {
-    position: relative;
-    width: 100%;
-    max-width: 320px;
-    margin-inline: auto;
-  }
-
-  @media (min-width: 640px) {
-    .about__hero-portrait {
-      max-width: 280px;
-      margin-inline: 0;
-      justify-self: end;
-    }
-  }
-
-  @media (min-width: 880px) {
-    .about__hero-portrait {
-      max-width: 360px;
-    }
-  }
-
-  .about__portrait-frame {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 1122 / 1402;
-    border-radius: var(--radius-2xl);
-    border: 1px solid var(--color-border);
-    overflow: hidden;
-    isolation: isolate;
-    box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.04) inset,
-      0 30px 60px -20px rgba(0, 0, 0, 0.45);
-    background:
-      linear-gradient(180deg,
-        color-mix(in srgb, var(--color-bg-elevated) 85%, transparent) 0%,
-        color-mix(in srgb, var(--color-bg-muted) 95%, transparent) 60%,
-        color-mix(in srgb, var(--color-bg-deep) 95%, transparent) 100%
-      );
-    transition: border-color 320ms var(--ease-out), box-shadow 320ms var(--ease-out);
-  }
-
-  :global([data-theme="light"]) .about__portrait-frame {
-    box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.6) inset,
-      0 1px 2px rgba(15, 15, 20, 0.04),
-      0 24px 48px -16px rgba(15, 15, 20, 0.10);
-  }
-
-  .about__portrait-frame:hover {
-    border-color: var(--color-accent-muted);
-  }
-
-  .about__portrait-stage {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  /* Ambient backlight that catches the upper torso. */
-  .about__portrait-glow {
-    position: absolute;
-    top: 12%;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 110%;
-    height: 75%;
-    background:
-      radial-gradient(ellipse 50% 60% at 50% 40%,
-        color-mix(in srgb, var(--color-accent) 18%, transparent) 0%,
-        color-mix(in srgb, var(--color-accent) 6%, transparent) 35%,
-        transparent 70%
-      );
-    filter: blur(28px);
-    opacity: 0.85;
-  }
-
-  :global([data-theme="light"]) .about__portrait-glow {
-    background:
-      radial-gradient(ellipse 50% 60% at 50% 40%,
-        color-mix(in srgb, var(--color-accent) 12%, transparent) 0%,
-        color-mix(in srgb, var(--color-accent) 4%, transparent) 35%,
-        transparent 70%
-      );
-    opacity: 0.7;
-  }
-
-  /* Tonal panel the lower torso lands on. */
-  .about__portrait-plinth {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 32%;
-    background:
-      linear-gradient(180deg,
-        transparent 0%,
-        color-mix(in srgb, var(--color-bg-deep) 40%, transparent) 35%,
-        color-mix(in srgb, var(--color-bg-deep) 80%, transparent) 100%
-      );
-  }
-
-  :global([data-theme="light"]) .about__portrait-plinth {
-    background:
-      linear-gradient(180deg,
-        transparent 0%,
-        color-mix(in srgb, #1F1408 5%, transparent) 35%,
-        color-mix(in srgb, #1F1408 9%, transparent) 100%
-      );
-  }
-
-  .about__portrait-img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center top;
-    display: block;
-    z-index: 2;
-    filter:
-      contrast(1.03)
-      saturate(1.05)
-      drop-shadow(0 0 0.4px rgba(0, 0, 0, 0.95))
-      drop-shadow(0 0 0.8px rgba(0, 0, 0, 0.75))
-      drop-shadow(0 0 1.4px rgba(0, 0, 0, 0.45))
-      drop-shadow(0 14px 30px rgba(0, 0, 0, 0.4));
-    transition: transform 720ms var(--ease-out);
-  }
-
-  :global([data-theme="light"]) .about__portrait-img {
-    filter:
-      contrast(0.97)
-      saturate(0.96)
-      brightness(1.02)
-      drop-shadow(0 0 0.4px rgba(40, 30, 20, 0.55))
-      drop-shadow(0 0 0.9px rgba(40, 30, 20, 0.35))
-      drop-shadow(0 12px 24px rgba(15, 15, 20, 0.18));
-  }
-
-  .about__portrait-frame:hover .about__portrait-img {
-    transform: scale(1.015);
-  }
-
-  .about__portrait-corner {
-    position: absolute;
-    width: 12px;
-    height: 12px;
-    border: 1px solid var(--color-text-subtle);
-    pointer-events: none;
-    z-index: 3;
-    opacity: 0.55;
-    transition: opacity 240ms, border-color 240ms;
-  }
-
-  .about__portrait-frame:hover .about__portrait-corner {
-    opacity: 1;
-    border-color: var(--color-accent);
-  }
-
-  .about__portrait-corner--tl { top: 10px; left: 10px; border-right: none; border-bottom: none; }
-  .about__portrait-corner--tr { top: 10px; right: 10px; border-left: none; border-bottom: none; }
-  .about__portrait-corner--bl { bottom: 10px; left: 10px; border-right: none; border-top: none; }
-  .about__portrait-corner--br { bottom: 10px; right: 10px; border-left: none; border-top: none; }
-
-  /* Body grid */
-  .about__body {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-10);
-    padding-bottom: var(--space-16);
-  }
-
-  @media (min-width: 768px) {
-    .about__body {
-      gap: var(--space-12);
-      padding-bottom: var(--space-24);
-    }
-  }
-
-  @media (min-width: 900px) {
-    .about__body {
-      grid-template-columns: 1fr 340px;
-      gap: var(--space-16);
-      align-items: start;
-    }
-  }
-
-  .about__main {
+  .about__contact {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-12);
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-5);
   }
 
-  @media (min-width: 768px) {
-    .about__main {
-      gap: var(--space-16);
-    }
+  .about__portrait {
+    display: block;
+    width: min(100%, 310px);
+    height: auto;
+    align-self: center;
+    border-radius: var(--radius-xl);
+    background: linear-gradient(166deg, var(--color-bg-elevated), var(--color-bg-subtle));
+    border: 1px solid var(--color-border);
+  }
+
+  .about__body {
+    gap: clamp(var(--space-10), 6vw, var(--space-16));
+    padding-block: var(--space-10) var(--space-16);
   }
 
   .about__section {
-    display: flex;
-    flex-direction: column;
+    min-width: 0;
   }
 
   .about__h2 {
-    font-family: var(--font-display);
-    font-size: clamp(26px, 3vw, 36px);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-    color: var(--color-text);
+    font: 700 clamp(26px, 3.3vw, 38px) / 1.15 var(--font-display);
+    letter-spacing: -0.025em;
     margin-bottom: var(--space-5);
-    max-width: 28ch;
   }
 
-  .about__para {
-    font-size: clamp(15px, 1.5vw, 17px);
-    line-height: 1.75;
-    color: var(--color-text-muted);
-    margin-bottom: var(--space-5);
-    max-width: 60ch;
+  .about__entry {
+    display: grid;
+    gap: var(--space-2);
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--color-border);
   }
 
-  .about__para--note {
-    font-size: 14px;
-    color: var(--color-text-subtle);
+  .about__entry p {
+    font-size: clamp(15px, 1.4vw, 17px);
     line-height: 1.65;
-    padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--color-border-subtle);
+    color: var(--color-text-muted);
+  }
+
+  .about__h3 {
+    font: 650 clamp(21px, 2.2vw, 27px) / 1.25 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .about__h3 a {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-color: var(--color-border-strong);
+    text-underline-offset: 0.18em;
+  }
+
+  .about__h3 a:hover,
+  .about__h3 a:focus-visible {
+    text-decoration-color: var(--color-accent);
+  }
+
+  .about__entry .about__role {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .about__inline-link,
+  .about__primary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    width: fit-content;
+    font-size: 15px;
+  }
+
+  .about__primary {
+    padding-inline: var(--space-4);
     border-radius: var(--radius-md);
-    background-color: var(--color-bg-muted);
-    max-width: 60ch;
-    margin-top: var(--space-5);
+    color: var(--color-bg);
+    background-color: var(--color-text);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .about__primary:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
   }
 
   .about__inline-link {
     color: var(--color-text);
     text-decoration: underline;
-    text-decoration-color: var(--color-border);
-    text-underline-offset: 3px;
-    transition: color 150ms, text-decoration-color 150ms;
+    text-decoration-color: var(--color-accent);
+    text-underline-offset: 0.18em;
   }
 
   .about__inline-link:hover {
     color: var(--color-accent);
-    text-decoration-color: var(--color-accent);
   }
 
-  .about__bullets {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 var(--space-6);
+  .about__app-links {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    max-width: 64ch;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+    margin-block: calc(-1 * var(--space-2));
   }
 
-  .about__bullets li {
-    position: relative;
-    padding-left: 24px;
-    font-size: clamp(15px, 1.5vw, 17px);
-    line-height: 1.65;
-    color: var(--color-text-muted);
+  .about__app-links a {
+    font-size: 14px;
   }
 
-  .about__bullets li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.7em;
-    width: 12px;
-    height: 1px;
-    background-color: var(--color-accent);
+  .about__approach-link {
+    margin-top: var(--space-2);
   }
 
-  .about__bullets strong {
-    color: var(--color-text);
-    font-weight: 600;
-  }
+  @media (min-width: 620px) {
+    .about__hero-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(220px, 32%);
+      align-items: center;
+      gap: clamp(var(--space-8), 7vw, var(--space-20));
+    }
 
-  /* Career timeline — each card carries its project accent */
-  .about__career {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-  }
-
-  .about__career-item {
-    position: relative;
-    padding: var(--space-7) 0;
-    border-top: 1px solid var(--color-border);
-    background: none;
-    border-radius: 0;
-    box-shadow: none;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    overflow: visible;
-  }
-
-
-  .about__career-item::before {
-    display: none;
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(ellipse 70% 80% at 100% 0%, var(--color-accent-dim), transparent 55%);
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 320ms var(--ease-out);
-  }
-
-  .about__career-item--current::before {
-    display: none;
-  }
-
-  .about__career-item:hover {
-    border-color: var(--color-border);
-  }
-
-  .about__career-item:hover::before {
-    opacity: 1;
-  }
-
-  .about__career-item--current {
-    border-color: var(--color-border);
-  }
-
-  @media (min-width: 600px) {
-    .about__career-item {
-      padding: var(--space-7) var(--space-8);
+    .about__portrait {
+      justify-self: end;
     }
   }
 
-  /* Corner crosshairs */
-  .about__career-corner {
-    position: absolute;
-    width: 10px;
-    height: 10px;
-    border: 1px solid var(--color-text-subtle);
-    pointer-events: none;
-    opacity: 0.3;
-    transition: opacity 240ms, border-color 240ms;
-    z-index: 2;
-  }
-
-  .about__career-item:hover .about__career-corner {
-    opacity: 1;
-    border-color: var(--pc-accent);
-  }
-
-  .about__career-corner--tl { top: 8px; left: 8px; border-right: none; border-bottom: none; }
-  .about__career-corner--tr { top: 8px; right: 8px; border-left: none; border-bottom: none; }
-  .about__career-corner--bl { bottom: 8px; left: 8px; border-right: none; border-top: none; }
-  .about__career-corner--br { bottom: 8px; right: 8px; border-left: none; border-top: none; }
-
-  .about__career-head {
-    position: relative;
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-3);
-    flex-wrap: wrap;
-    z-index: 1;
-  }
-
-  .about__career-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 500;
-    color: var(--color-accent);
-    padding: 0;
-    border: 0;
-    background: none;
-    line-height: 1;
-  }
-
-  .about__career-status--past {
-    color: var(--color-text-subtle);
-  }
-
-  .about__career-status-dot {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background-color: var(--color-accent);
-  }
-
-  .about__career-title {
-    font-family: var(--font-display);
-    font-size: clamp(22px, 2.4vw, 28px);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--color-text);
-    line-height: 1.1;
-    margin: 0;
-    flex: 1;
-    min-width: min-content;
-  }
-
-  .about__career-period {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--color-text-subtle);
-    letter-spacing: 0.04em;
-  }
-
-  .about__career-desc {
-    position: relative;
-    font-size: clamp(14px, 1.4vw, 16px);
-    line-height: 1.65;
-    color: var(--color-text-muted);
-    margin: 0;
-    max-width: 60ch;
-    z-index: 1;
-  }
-
-  .about__career-desc strong {
-    color: var(--color-text);
-    font-weight: 600;
-  }
-
-  .about__career-links {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    font-family: var(--font-body);
-    font-size: 11px;
-    margin: var(--space-3) 0 0;
-  }
-  .about__career-links span { color: var(--color-text-subtle); }
-  .about__career-links a {
-    color: var(--color-text-muted);
-    text-decoration: none;
-    transition: color 200ms var(--ease-out);
-  }
-  .about__career-links a:hover { color: var(--color-text); }
-
-  .about__career-item > header,
-  .about__career-item > p {
-    position: relative;
-    z-index: 1;
-  }
-
-  .about__career-scrim {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background: rgba(250, 250, 249, 0.90);
-  }
-
-  :global([data-theme="dark"]) .about__career-scrim {
-    background: rgba(12, 12, 14, 0.86);
-  }
-
-
-  /* Sidebar cards */
-  .about__aside {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    position: sticky;
-    top: 80px;
-  }
-
-  @media (max-width: 1023px) {
-    .about__aside {
-      position: static;
+  @media (min-width: 860px) {
+    .about__body {
+      grid-template-columns: 1.08fr 0.92fr;
     }
-  }
 
-  .about__card {
-    position: relative;
-    padding: var(--space-6);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-2xl);
-    background:
-      linear-gradient(180deg, var(--color-bg-elevated), var(--color-bg-muted));
-    box-shadow: var(--shadow-card);
-    overflow: hidden;
-  }
-
-  .about__card--current::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(ellipse 80% 60% at 100% 0%, var(--color-accent-dim), transparent 60%);
-    pointer-events: none;
-  }
-
-  .about__card-corner {
-    position: absolute;
-    width: 10px;
-    height: 10px;
-    border: 1px solid var(--color-text-subtle);
-    pointer-events: none;
-    opacity: 0.4;
-    z-index: 1;
-  }
-
-  .about__card-corner--tl { top: 8px; left: 8px; border-right: none; border-bottom: none; }
-  .about__card-corner--tr { top: 8px; right: 8px; border-left: none; border-bottom: none; }
-  .about__card-corner--bl { bottom: 8px; left: 8px; border-right: none; border-top: none; }
-  .about__card-corner--br { bottom: 8px; right: 8px; border-left: none; border-top: none; }
-
-  .about__card-head {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: var(--space-4);
-    z-index: 2;
-  }
-
-
-  .about__card-title {
-    font-family: var(--font-body);
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--color-text);
-    margin: 0;
-  }
-
-  .about__card-list {
-    position: relative;
-    list-style: none;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    z-index: 2;
-  }
-
-  .about__card-list li {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .about__card-key {
-    font-family: var(--font-body);
-    font-size: 10px;
-    font-weight: 600;
-    color: var(--color-text-subtle);
-  }
-
-  .about__card-val {
-    font-size: 13px;
-    color: var(--color-text);
-    line-height: 1.5;
-  }
-
-  .about__card-val--building {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .about__card-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 10px;
-    min-height: 24px;
-    border-radius: 9999px;
-    font-family: var(--font-body);
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--color-text);
-    text-decoration: none;
-    background-color: var(--color-bg-deep);
-    border: 1px solid var(--color-border);
-    transition: border-color 200ms, color 200ms, transform 200ms var(--ease-out);
-    line-height: 1.2;
-  }
-
-  .about__card-pill:hover {
-    transform: translateY(-1px);
-  }
-
-  .about__card-pill-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-  }
-
-  .about__card-pill--flagship {
-    /* The label is 11px on --color-bg-deep; every accent shade lands between
-       2.8:1 and 4.4:1 there. The pill keeps its category signal in the dot and
-       its glow, and the name reads at full body contrast. */
-    color: var(--color-text);
-  }
-  .about__card-pill--flagship .about__card-pill-dot {
-    background-color: var(--color-accent);
-    box-shadow: 0 0 6px var(--color-accent);
-  }
-  .about__card-pill--flagship:hover {
-    border-color: var(--color-accent);
-  }
-
-  .about__card-pill--platform {
-    color: var(--color-text-muted);
-  }
-  .about__card-pill--platform .about__card-pill-dot {
-    background-color: var(--color-text-subtle);
-  }
-  .about__card-pill--platform:hover {
-    border-color: var(--color-border-strong);
-  }
-
-  .about__card--reach {
-    border-color: var(--color-border);
-  }
-
-  .about__card-note {
-    position: relative;
-    font-size: 13px;
-    line-height: 1.6;
-    color: var(--color-text-muted);
-    margin-bottom: var(--space-4);
-    z-index: 2;
-  }
-
-  .about__card-cta {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 16px;
-    border-radius: 9999px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--color-text);
-    text-decoration: none;
-    background-color: var(--color-bg-elevated);
-    border: 1px solid var(--color-border);
-    transition: color 200ms, border-color 200ms, background-color 200ms, transform 200ms var(--ease-out);
-    z-index: 2;
-  }
-
-  .about__card-cta svg {
-    transition: transform 200ms var(--ease-out);
-  }
-
-  .about__card-cta:hover {
-    color: var(--color-accent);
-    border-color: var(--color-accent);
-    background-color: var(--color-accent-dim);
-    transform: translateY(-1px);
-  }
-
-  .about__card-cta:hover svg {
-    transform: translateX(2px);
+    .about__portrait {
+      width: min(100%, 360px);
+    }
   }
 </style>

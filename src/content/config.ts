@@ -61,6 +61,8 @@ const build = defineCollection({
     // never a centre crop of the desktop cover.
     coverMobileImage: z.string().optional(),
     coverMobileAlt: z.string().optional(),
+    coverMobileWidth: z.number().optional(),
+    coverMobileHeight: z.number().optional(),
     // Per-project SEO overrides. Defaults stay title/short + /og/<slug>.jpg.
     seoTitle: z.string().optional(),
     seoDescription: z.string().optional(),

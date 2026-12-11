@@ -1,28 +1,23 @@
 ---
 import BaseLayout from '@/components/layout/BaseLayout.astro';
 import Placeholder from '@/components/Placeholder.astro';
-import VerdictArtifact from '@/components/artifacts/VerdictArtifact.astro';
 import VinlyArtifact from '@/components/artifacts/VinlyArtifact.astro';
 import PlatformArtifact from '@/components/artifacts/PlatformArtifact.astro';
-import AdvisorArtifact from '@/components/artifacts/AdvisorArtifact.astro';
 import CarSpotterArtifact from '@/components/artifacts/CarSpotterArtifact.astro';
 import ElmulatorArtifact from '@/components/artifacts/ElmulatorArtifact.astro';
 import VinplainPoster from '@/components/artifacts/VinplainPoster.astro';
-import ChatOBDFlow from '@/components/diagrams/ChatOBDFlow.astro';
-import VerdictCardMock from '@/components/diagrams/VerdictCardMock.astro';
-import AdvisorVisual from '@/components/diagrams/AdvisorVisual.astro';
 import ReadingProgress from '@/components/ReadingProgress.astro';
-import CaseStudyMobileBar from '@/components/work/CaseStudyMobileBar.astro';
 import CarSpotterPicture from '@/components/work/CarSpotterPicture.astro';
 import CarSpotterWall from '@/components/carspotter/CarSpotterWall.astro';
 import { carSpotterWallImages } from '@/data/car-spotter-wall';
 import CaseStudyNav from '@/components/work/CaseStudyNav.astro';
+import CaseStudyContentsReturn from '@/components/work/CaseStudyContentsReturn.astro';
 import AppStoreBadge from '@/components/AppStoreBadge.astro';
 import SchemaArticle from '@/components/seo/SchemaArticle.astro';
 import SchemaBreadcrumb from '@/components/seo/SchemaBreadcrumb.astro';
 import ProjectFacts from '@/components/ui/ProjectFacts.astro';
 import { getCollection } from 'astro:content';
-import { projectCategoryKey } from '@/lib/project';
+import { projectCategoryKey, projectGroups } from '@/lib/project';
 
 export async function getStaticPaths() {
   const projects = await getCollection('build', ({ data }) => !data.draft);
@@ -38,10 +33,11 @@ const { data } = project;
 
 const allProjects = (await getCollection('build', ({ data }) => !data.draft))
   .sort((a, b) => a.data.order - b.data.order);
-const currentIndex = allProjects.findIndex(p => p.slug === project.slug);
-const currentNumber = String(currentIndex + 1).padStart(2, '0');
-const totalNumber = String(allProjects.length).padStart(2, '0');
-const next = allProjects[(currentIndex + 1) % allProjects.length];
+const orderedProjects = projectGroups.flatMap(group =>
+  allProjects.filter(item => item.data.category === group.category)
+);
+const currentIndex = orderedProjects.findIndex(item => item.slug === project.slug);
+const next = orderedProjects[(currentIndex + 1) % orderedProjects.length];
 
 const pageUrl = new URL(Astro.url.pathname, Astro.site);
 // Per-case-study OG card — bespoke 1200×630 PNG generated from the
@@ -58,6 +54,15 @@ const dek = data.headline ?? data.short;
 const summary = data.summary;
 const pageTitle = data.seoTitle ?? `${data.title} Case Study`;
 const pageDescription = data.seoDescription ?? data.short;
+const primaryAction = data.appStoreUrl
+  ? { type: 'app-store', href: data.appStoreUrl }
+  : data.npmUrl
+    ? { type: 'npm', href: data.npmUrl, label: 'View on npm', cta: 'case-study-npm' }
+    : data.repoUrl
+      ? { type: 'repo', href: data.repoUrl, label: 'View on GitHub', cta: 'case-study-github' }
+      : undefined;
+const secondaryNpm = Boolean(data.npmUrl && primaryAction?.type !== 'npm');
+const secondaryRepo = Boolean(data.repoUrl && primaryAction?.type !== 'repo');
 
 // The responsive ladder is addressed by base path (`…-640.webp`, `…-960.webp`).
 const coverBase = data.coverImage?.replace(/-\d+\.webp$/, '');
@@ -67,29 +72,53 @@ const coverBase = data.coverImage?.replace(/-\d+\.webp$/, '');
 const coverMobileBase = data.coverMobileImage?.replace(/-\d+\.webp$/, '');
 
 const carSpotterSections = [
-  { href: '#premise', label: 'The product decision' },
-  { href: '#loop', label: 'Interaction' },
-  { href: '#identity', label: 'Identity' },
-  { href: '#results', label: 'A clearer result' },
-  { href: '#engineering', label: 'Engineering judgement' },
-  { href: '#marketing', label: 'The product outside the app' },
-  { href: '#campaign', label: 'From gameplay to campaign' },
-  { href: '#reflection', label: 'What this work taught me' },
+  { href: '#premise', label: 'Game format' },
+  { href: '#loop', label: 'The daily round' },
+  { href: '#identity', label: 'Visual identity' },
+  { href: '#results', label: 'Showing results' },
+  { href: '#engineering', label: 'Engineering' },
+  { href: '#marketing', label: 'App Store artwork' },
+  { href: '#campaign', label: 'App previews' },
+  { href: '#reflection', label: 'Data and UI changes' },
 ];
+
+const galleryChapters: Record<string, { href: string; label: string }[]> = {
+  'magtek-platform': [
+    { href: '#product-pages', label: 'Product pages' },
+    { href: '#magensa', label: 'Magensa' },
+  ],
+  'financial-platforms': [
+    { href: '#institution-websites', label: 'Public institution sites' },
+  ],
+  vinly: [
+    { href: '#vin-safety-record', label: 'From VIN to safety record' },
+    { href: '#comparison', label: 'Crash tests, fuel and listings' },
+    { href: '#free-report', label: 'What the free report covers' },
+    { href: '#vin-lookup-web', label: 'VIN lookup on the web' },
+  ],
+  elmulator: [
+    { href: '#bluetooth-tests', label: 'Bluetooth tests' },
+    { href: '#scenario-surfaces', label: 'Adapter scenarios' },
+    { href: '#ci-evidence', label: 'Swift CI evidence' },
+  ],
+};
 
 const chapters = project.slug === 'car-spotter'
   ? carSpotterSections
   : headings
       .filter(h => h.depth === 2 && h.text.trim())
       .map(h => ({ href: `#${h.slug}`, label: h.text }));
+const caseSections = [
+  { href: '#project-facts', label: 'Project facts' },
+  ...chapters,
+  ...(galleryChapters[project.slug] ?? []),
+];
 
 // Map slugs to bespoke artifact components for the hero preview frame.
 const artifactMap: Record<string, any> = {
-  'chatobd2': VerdictArtifact,
   'vinly': VinlyArtifact,
   'car-spotter': CarSpotterArtifact,
   'magtek-platform': PlatformArtifact,
-  'financial-platforms': AdvisorArtifact,
   'elmulator': ElmulatorArtifact,
 };
 const Artifact = artifactMap[project.slug] ?? null;
@@ -126,46 +155,24 @@ const categoryKey = projectCategoryKey(data.category);
   <ReadingProgress />
 
   <article class:list={['cs', `cs--${project.slug}`, `cs--${categoryKey}`]}>
-
-
     <div class="cs__reader container-site">
-      <aside class="cs__rail" aria-label="Case study contents">
-        <div class="cs__rail-inner">
-          <span class="cs__rail-eyebrow">Case study</span>
-          <span class="cs__rail-title">{data.title}</span>
-          {data.status && (
-            <span class="cs__rail-status"><span class="cs__rail-status-dot" aria-hidden="true"></span>{data.status}</span>
-          )}
-          <a class="cs__rail-link" href="#project-facts">Project facts</a>
-          {chapters.length > 0 && (
-            <nav class="cs__rail-nav" aria-label="Chapters">
-              <span class="cs__rail-eyebrow">Chapters</span>
-              <ol>
-                {chapters.map(c => <li><a href={c.href}>{c.label}</a></li>)}
-              </ol>
-            </nav>
-          )}
-          <a class="cs__rail-contact" href="/contact">Talk about this work <span aria-hidden="true">↗</span></a>
-        </div>
-      </aside>
+      <div class="cs__rail">
+        <p class="cs__rail-title">On this page</p>
+        <CaseStudyNav items={caseSections} />
+      </div>
 
       <div class="cs__reader-main">
     <header class="cs__header">
-        <a href="/work" class="cs__back">
+        <a href="/work/" class="cs__back">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path d="M13 8H3M7 12l-4-4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
           </svg>
           All projects
         </a>
 
-        {/* Numbered editorial head: project index + category. Mirrors the
-            section-head pattern from the homepage grid. */}
         <div class="cs__sxn">
           <span class="q-cut" aria-hidden="true"></span>
-          <span class="cs__sxn-num">{currentNumber} / {totalNumber}</span>
-          <span class:list={['cs__sxn-tag', `cs__sxn-tag--${categoryKey}`]}>
-            {data.category}
-          </span>
+          <span class="cs__sxn-tag">{data.category}</span>
           {data.engagement === 'work' && data.company && (
             <span class="cs__sxn-company">
               <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
@@ -175,7 +182,6 @@ const categoryKey = projectCategoryKey(data.category);
               {data.company}
             </span>
           )}
-          <span class="cs__sxn-meta">Case study</span>
         </div>
 
         <div class="cs__header-grid">
@@ -185,6 +191,28 @@ const categoryKey = projectCategoryKey(data.category);
           <p class="cs__short">{dek}</p>
           {summary && <p class="cs__summary">{summary}</p>}
         </div>
+        {primaryAction && (
+          <div class="cs__primary-action">
+            {primaryAction.type === 'app-store' ? (
+              <AppStoreBadge href={primaryAction.href} height={44} project={project.slug} cta="case-study-appstore" />
+            ) : (
+              <a
+                class="cs__get-site"
+                href={primaryAction.href}
+                target="_blank"
+                rel="noopener"
+                data-track="cta_click"
+                data-track-cta={primaryAction.cta}
+                data-track-project={project.slug}
+              >
+                {primaryAction.label}
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3 13L13 3M13 3H5M13 3v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </a>
+            )}
+          </div>
+        )}
           </div>
         <dl class="cs__meta">
           {data.role && (
@@ -207,15 +235,37 @@ const categoryKey = projectCategoryKey(data.category);
           )}
         </dl>
         </div>
-
-
     </header>
+
+    <details class="cs__contents">
+      <summary id="case-contents">On this page</summary>
+      <CaseStudyNav items={caseSections} />
+    </details>
+    <script is:inline data-astro-rerun>
+      (() => {
+        const contents = document.querySelector('details.cs__contents');
+        if (!contents) return;
+        const storageKey = 'qadan-case-contents';
+        const path = location.pathname;
+
+        // Restore the disclosure before layout so reload keeps the chapter in view.
+        try { contents.open = sessionStorage.getItem(storageKey) === path; }
+        catch { /* The native disclosure works without storage. */ }
+
+        contents.addEventListener('toggle', () => {
+          try {
+            if (contents.open) sessionStorage.setItem(storageKey, path);
+            else if (sessionStorage.getItem(storageKey) === path) sessionStorage.removeItem(storageKey);
+          } catch { /* Storage is optional. */ }
+        });
+      })();
+    </script>
 
         <div class="cs__cover-wrap">
       <figure class="q-evidence cs__evidence" transition:name={`project-cover-${project.slug}`}>
         <div class="q-evidence__media cs__cover">
 
-        {project.slug === 'vinplain' ? (
+        {project.slug === 'vinplain' && !data.coverImage ? (
           <div class="cs__cover-poster">
             <VinplainPoster label={data.coverAlt ?? data.title} />
           </div>
@@ -234,14 +284,24 @@ const categoryKey = projectCategoryKey(data.category);
             eager
           />
         ) : data.coverImage ? (
-          <img
-            src={data.coverImage}
-            alt={data.coverAlt ?? data.title}
-            class="cs__cover-image"
-            width={data.coverWidth ?? 1440}
-            height={data.coverHeight ?? 900}
-            loading="eager"
-          />
+          <picture>
+            {data.coverMobileImage && (
+              <source
+                media="(max-width: 639px)"
+                srcset={data.coverMobileImage}
+                width={data.coverMobileWidth}
+                height={data.coverMobileHeight}
+              />
+            )}
+            <img
+              src={data.coverImage}
+              alt={data.coverAlt ?? data.title}
+              class="cs__cover-image"
+              width={data.coverWidth ?? 1440}
+              height={data.coverHeight ?? 900}
+              loading="eager"
+            />
+          </picture>
         ) : Artifact ? (
           <div class="cs__cover-artifact">
             <Artifact />
@@ -257,19 +317,13 @@ const categoryKey = projectCategoryKey(data.category);
           />
         )}
         </div>
-        <figcaption>
-          <span class="q-evidence__index" aria-hidden="true">{currentNumber} / {totalNumber}</span>
-          <span>{data.coverCaption ?? `${data.title} · project evidence.`}</span>
-        </figcaption>
+        {data.coverCaption && <figcaption>{data.coverCaption}</figcaption>}
       </figure>
     </div>
 
-        <div class="cs__links">
-          {(data.appStoreUrl || data.siteUrl || data.npmUrl || data.repoUrl) && (
+        {(data.siteUrl || secondaryNpm || secondaryRepo) && (
+          <div class="cs__links">
             <div class="cs__get">
-              {data.appStoreUrl && (
-                <AppStoreBadge href={data.appStoreUrl} height={44} project={project.slug} cta="case-study-appstore" />
-              )}
               {data.siteUrl && (
                 <a
                   class="cs__get-site"
@@ -286,7 +340,7 @@ const categoryKey = projectCategoryKey(data.category);
                   </svg>
                 </a>
               )}
-              {data.npmUrl && (
+              {secondaryNpm && (
                 <a
                   class="cs__get-site"
                   href={data.npmUrl}
@@ -302,7 +356,7 @@ const categoryKey = projectCategoryKey(data.category);
                   </svg>
                 </a>
               )}
-              {data.repoUrl && (
+              {secondaryRepo && (
                 <a
                   class="cs__get-site"
                   href={data.repoUrl}
@@ -319,14 +373,11 @@ const categoryKey = projectCategoryKey(data.category);
                 </a>
               )}
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
-    <div class="cs__facts-wrap" id="project-facts">
-      <div class="cs__facts-head">
-        <span class="q-cut" aria-hidden="true"></span>
-        <span class="q-eyebrow">Project facts</span>
-      </div>
+    <section class="cs__facts-wrap" id="project-facts" aria-labelledby="project-facts-title">
+      <h2 class="cs__facts-title" id="project-facts-title">Project facts</h2>
       <ProjectFacts
         facts={[
           ...(data.facts ?? []).map(f => ({ label: f.label, value: f.value })),
@@ -335,19 +386,10 @@ const categoryKey = projectCategoryKey(data.category);
           ...(data.stack?.length ? [{ label: 'Stack', value: data.stack.join(' · ') }] : []),
         ]}
       />
-    </div>
-
-    {project.slug === 'car-spotter' && (
-      <div class="cs__navwrap">
-        <CaseStudyNav items={carSpotterSections} />
-      </div>
-    )}
+    </section>
 
     {project.slug !== 'car-spotter' && (
       <div class="cs__content">
-        <div class="cs__content-head">
-          <span class="cs__content-label">The work</span>
-        </div>
         <div class="prose cs__prose">
           <Content />
         </div>
@@ -359,7 +401,6 @@ const categoryKey = projectCategoryKey(data.category);
         <div class="cs__download" role="group" aria-label={`Get ${data.title}`}>
           <div class="cs__download-copy">
             <h2 class="cs__download-title">{data.title} is on the App Store.</h2>
-            <p class="cs__download-sub">Open the app or site.</p>
           </div>
           <div class="cs__download-actions">
             <AppStoreBadge href={data.appStoreUrl} height={48} project={project.slug} cta="case-study-download-cta" />
@@ -373,7 +414,7 @@ const categoryKey = projectCategoryKey(data.category);
                 data-track-cta="case-study-download-site"
                 data-track-project={project.slug}
               >
-                {new URL(data.siteUrl).hostname}
+                {data.siteLabel ?? new URL(data.siteUrl).hostname}
                 <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path d="M3 13L13 3M13 3H5M13 3v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
@@ -384,132 +425,15 @@ const categoryKey = projectCategoryKey(data.category);
       </div>
     )}
 
-    {project.slug === 'chatobd2' && (
-      <>
-        <section class="container-narrow cs__pull">
-          <p class="cs__pull-text">
-            This is the moment the system stops exposing complexity and starts resolving it.
-          </p>
-          <span class="cs__pull-caption">From data to decision</span>
-        </section>
-        <section class="container-site cs__visuals cs__visuals--feature">
-          <VerdictCardMock />
-          <ChatOBDFlow />
-        </section>
-
-        <section class="container-site cs__post">
-          <header class="cs__post-head">
-            <div class="cs__post-sxn">
-              <span class="cs__post-eyebrow">Marketing surface</span>
-            </div>
-            <h2 class="cs__post-title">Same premise, different format.</h2>
-            <p class="cs__post-sub">
-              The marketing site carries the same product premise into a
-              public-facing surface. Same "verdict comes first" instinct,
-              same constraint thinking. Designed and built end to end.
-              Visual exploration where it helped, hand-written code
-              everywhere else.
-            </p>
-          </header>
-          <div class="cs__shot-grid cs__shot-grid--2">
-            <figure class="cs__shot">
-              <img
-                src="/images/chatobd2/longitudinal-intelligence.webp"
-                alt="ChatOBD2 marketing site: The only OBD app that learns your car over time. Vehicle health score and trend dashboard."
-                width="1440"
-                height="900"
-                loading="lazy"
-              />
-              <figcaption>
-                The trend view treats ownership as a film, not a snapshot.
-                A single scan is a photograph; a car's health is a story.
-              </figcaption>
-            </figure>
-            <figure class="cs__shot">
-              <img
-                src="/images/chatobd2/pricing-tiers.webp"
-                alt="ChatOBD2 pricing page: Free, Pro $9.99/mo, Elite $19.99/mo with feature lists."
-                width="1440"
-                height="900"
-                loading="lazy"
-              />
-              <figcaption>
-                Three tiers explained as product, not commerce. The
-                struck-through lines on Free make the upgrade story
-                literal instead of implied.
-              </figcaption>
-            </figure>
-          </div>
-        </section>
-
-        <section class="container-site cs__post cs__post--alt">
-          <header class="cs__post-head">
-            <div class="cs__post-sxn">
-              <span class="cs__post-eyebrow">Technical depth</span>
-            </div>
-            <h2 class="cs__post-title">The pipeline behind the verdict.</h2>
-            <p class="cs__post-sub">
-              Six deterministic reasoning layers run before every model
-              call. The system prompt is composed per scan from a
-              38,000-token budget, with P0 sections always included and
-              lower-priority sections added only if budget remains. BLE
-              adapter integration. Write operations with rollback. I
-              treated the developer site as a designed product, with the
-              same care as the app.
-            </p>
-          </header>
-          <div class="cs__shot-grid cs__shot-grid--2">
-            <figure class="cs__shot">
-              <img
-                src="/images/chatobd2/context-budget.webp"
-                alt="ChatOBD2 context budget UI: 38,000 tokens assembled by priority across module sections like Vehicle identity, Behavioral rules, Diagnostic report, etc."
-                width="1440"
-                height="900"
-                loading="lazy"
-              />
-              <figcaption>
-                Context budget composed dynamically per scan, keyed by
-                verdict tier and code context.
-              </figcaption>
-            </figure>
-            <figure class="cs__shot">
-              <img
-                src="/images/chatobd2/developer-portal.webp"
-                alt="ChatOBD2 developer portal: Under the Hood docs covering Quick Start, System Diagrams, Project Structure, Intelligence Engine, OBD Reference, Design System, Auth, Subscriptions, Edge Function, Mobile Design System."
-                width="1440"
-                height="900"
-                loading="lazy"
-              />
-              <figcaption>
-                Developer portal: architecture diagrams, annotated
-                project structure, a code-standards doc.
-              </figcaption>
-            </figure>
-          </div>
-        </section>
-      </>
-    )}
-
     {project.slug === 'vinly' && (
       <>
-        <section class="container-narrow cs__pull">
-          <p class="cs__pull-text">
-            It would rather tell you it couldn't read the VIN than look up
-            the wrong car.
-          </p>
-          <span class="cs__pull-caption">Where the trust comes from</span>
-        </section>
 
-        <section class="container-site cs__post">
+        <section id="vin-safety-record" class="container-site cs__post" aria-labelledby="vin-safety-record-title" tabindex="-1">
           <header class="cs__post-head">
-            <div class="cs__post-sxn">
-              <span class="cs__post-eyebrow">The record</span>
-            </div>
-            <h2 class="cs__post-title">Scan the VIN. Read the record.</h2>
+            <h2 class="cs__post-title" id="vin-safety-record-title">From VIN to safety record</h2>
             <p class="cs__post-sub">
-              Point the camera at a door jamb and the barcode decodes on
-              the phone. What comes back is the car's public safety file,
-              read in plain language, free.
+              VINly reads a door-jamb barcode on the phone and returns
+              a free report from public safety records.
             </p>
           </header>
           <div class="cs__shot-grid cs__shot-grid--phones">
@@ -522,9 +446,9 @@ const categoryKey = projectCategoryKey(data.category);
                 loading="lazy"
               />
               <figcaption>
-                The VIN is the front door, not a form field. Scan the
-                barcode, photograph the plate, or type it. Every route ends
-                at the same check-digit test before anything is looked up.
+                Every VIN passes the same check-digit test before lookup.
+                The buyer can scan a barcode, photograph the VIN plate,
+                or type the number.
               </figcaption>
             </figure>
             <figure class="cs__shot">
@@ -536,9 +460,8 @@ const categoryKey = projectCategoryKey(data.category);
                 loading="lazy"
               />
               <figcaption>
-                The answer comes first, in the buyer's words: should you
-                worry. Underneath it, the caution cards say what the
-                government actually published and what it doesn't prove.
+                The report leads with a summary. The caution cards explain
+                what the published records support.
               </figcaption>
             </figure>
             <figure class="cs__shot">
@@ -550,23 +473,20 @@ const categoryKey = projectCategoryKey(data.category);
                 loading="lazy"
               />
               <figcaption>
-                Complaints only mean something next to the years around
-                them. Counts are normalized against volume, so a popular
-                model isn't smeared for being popular.
+                The owners tab compares complaints across model years.
+                Counts account for volume.
               </figcaption>
             </figure>
           </div>
+          <CaseStudyContentsReturn />
         </section>
 
-        <section class="container-site cs__post">
+        <section id="comparison" class="container-site cs__post" aria-labelledby="comparison-title" tabindex="-1">
           <header class="cs__post-head">
-            <div class="cs__post-sxn">
-              <span class="cs__post-eyebrow">The rest of the file</span>
-            </div>
-            <h2 class="cs__post-title">Crash tests, fuel cost, and where to find one.</h2>
+            <h2 class="cs__post-title" id="comparison-title">Crash tests, fuel costs and dealer listings</h2>
             <p class="cs__post-sub">
-              Everything the federal government knows about the model, plus
-              real cars for sale near you once the research is done.
+              The report pairs NHTSA crash-test scores and EPA fuel economy
+              with nearby inventory from dealers.
             </p>
           </header>
           <div class="cs__shot-grid cs__shot-grid--phones">
@@ -579,9 +499,8 @@ const categoryKey = projectCategoryKey(data.category);
                 loading="lazy"
               />
               <figcaption>
-                Official NCAP scores, with the line that matters kept
-                visible: these rate the year and model, not the exact car
-                in front of you.
+                The safety tab shows official NCAP scores for the
+                vehicle’s model year.
               </figcaption>
             </figure>
             <figure class="cs__shot">
@@ -593,8 +512,8 @@ const categoryKey = projectCategoryKey(data.category);
                 loading="lazy"
               />
               <figcaption>
-                EPA economy turned into the number a buyer actually asks
-                for: what this costs to drive for a year.
+                The fuel tab uses EPA economy ratings to estimate
+                an annual fuel bill.
               </figcaption>
             </figure>
             <figure class="cs__shot">
@@ -606,23 +525,18 @@ const categoryKey = projectCategoryKey(data.category);
                 loading="lazy"
               />
               <figcaption>
-                Listings are a chapter of the research, not a marketplace
-                bolted on. Real dealer inventory, and the link goes to the
-                dealer.
+                Each listing opens the original dealer page.
               </figcaption>
             </figure>
           </div>
+          <CaseStudyContentsReturn />
         </section>
 
-        <section class="container-site cs__post">
+        <section id="free-report" class="container-site cs__post" aria-labelledby="free-report-title" tabindex="-1">
           <header class="cs__post-head">
-            <div class="cs__post-sxn">
-              <span class="cs__post-eyebrow">The promise</span>
-            </div>
-            <h2 class="cs__post-title">Free, and narrow about it.</h2>
+            <h2 class="cs__post-title" id="free-report-title">What the free report covers</h2>
             <p class="cs__post-sub">
-              VINly charges nothing, holds no account, and shows no ads.
-              It is also plain about what it isn't.
+              Using VINly is free. It requires no account and runs no ads.
             </p>
           </header>
           <div class="cs__shot-grid">
@@ -635,38 +549,34 @@ const categoryKey = projectCategoryKey(data.category);
                 loading="lazy"
               />
               <figcaption>
-                Not a vehicle-history report: no accident record, no title
-                or lien check, no odometer verification. It reports what
-                the government publishes, and says so rather than letting
-                the buyer assume otherwise.
+                VINly summarizes public records. Accident history, titles,
+                liens and odometer readings are outside the report’s scope.
               </figcaption>
             </figure>
           </div>
+          <CaseStudyContentsReturn />
         </section>
 
-        <section class="container-site cs__post">
+        <section id="vin-lookup-web" class="container-site cs__post" aria-labelledby="vin-lookup-web-title" tabindex="-1">
           <header class="cs__post-head">
-            <div class="cs__post-sxn">
-              <span class="cs__post-eyebrow">The website</span>
-            </div>
-            <h2 class="cs__post-title">And the site that frames it.</h2>
+            <h2 class="cs__post-title" id="vin-lookup-web-title">VIN lookup on the web</h2>
           </header>
           <div class="cs__shot-grid">
             <figure class="cs__shot">
               <img
                 src="/images/vinly/site-hero.webp"
-                alt="The VINly marketing site: the headline 'Scan any VIN. Know the car.' over a line explaining the VIN sits on the door jamb, dashboard or paperwork, an App Store button and a Browse cars for sale link, next to a free research tool that takes a year, make and model or a 17-character VIN."
-                width="1920"
-                height="1125"
+                alt="The VINly homepage with a photograph of an open hood and a research form that takes the year, make and model or a VIN."
+                width="1440"
+                height="900"
                 loading="lazy"
               />
               <figcaption>
-                Landing page, copy, and the free research tool are also one
-                person's work. The site and the phone import the same
-                engine, so they can't disagree about a car.
+                I built the landing page and the free web lookup. Both
+                the website and the app use the same lookup engine.
               </figcaption>
             </figure>
           </div>
+          <CaseStudyContentsReturn />
         </section>
       </>
     )}
@@ -675,27 +585,20 @@ const categoryKey = projectCategoryKey(data.category);
       <>
         <section id="premise" class="container-site cs__post cs__post--first" aria-labelledby="premise-title">
           <header class="cs__post-head">
-            <div class="cs__post-sxn">
-              <span class="cs__post-eyebrow">01 / The product decision</span>
-            </div>
-            <h2 class="cs__post-title" id="premise-title">Keep the challenge small. Make the reveal worth it.</h2>
+            <h2 class="cs__post-title" id="premise-title">Five cars per day</h2>
           </header>
           <div class="cs__post-body">
             <p>
-              The premise is simple: recognise a real car from a small
-              photographic detail. I kept the daily challenge to five cars and
-              the answer set to four choices. A player gets the full-car reveal
-              and a fact whether the answer is right or wrong.
+              Each day gives players five cars to identify from photo crops.
+              I kept each question to four choices. Every answer reveals a
+              photo of the whole car and a fact about it.
             </p>
             <p>
-              That gives the game a clear endpoint without ending the
-              experience. Extra Laps offers more guessing through recommended
-              practice packs with no rank and no streak — Muscle Memory, JDM /
-              Imports, Workhorses, Dirt Road, German Steel, Long Roofs, Beaters,
-              Van Life, Oddballs — while progress and streaks give returning
-              players a record of their play. The Daily timer is configurable,
-              so I describe the game by its decisions and cadence rather than
-              promising one fixed time limit.
+              Daily play tracks progress and streaks, and players can adjust
+              the timer. Extra Laps offers unranked practice that leaves
+              streaks alone. The packs are Muscle Memory, JDM / Imports,
+              Workhorses, Dirt Road, German Steel, Long Roofs, Beaters, Van Life
+              and Oddballs.
             </p>
           </div>
           <div class="cs__shot-grid cs__shot-grid--duo">
@@ -808,9 +711,6 @@ const categoryKey = projectCategoryKey(data.category);
 
         <section id="loop" class="container-site cs__post" aria-labelledby="loop-title">
           <header class="cs__post-head">
-            <div class="cs__post-sxn">
-              <span class="cs__post-eyebrow">02 / Interaction</span>
-            </div>
             <h2 class="cs__post-title" id="loop-title">The photo asks the question. The reveal answers it.</h2>
           </header>
           <div class="cs__post-body">
@@ -821,10 +721,9 @@ const categoryKey = projectCategoryKey(data.category);
               than separate screens to decorate.
             </p>
             <p>
-              The sequence below is taken from one recorded Daily. The question
-              and reveal belong to the same Toyota Camry round; the result is
-              the completed five-car run. Scores and car images are preserved
-              from the capture.
+              The question and reveal show the Ram 1500 TRX round from a Daily.
+              The separate Progress screen shows rank, recent play, and XP.
+              The images and demo values come from the app captures.
             </p>
           </div>
           <div class="cs__shot-grid cs__shot-grid--screens">
@@ -863,7 +762,7 @@ const categoryKey = projectCategoryKey(data.category);
                   src="/images/car-spotter/v1.4/iphone-reveal-720.webp"
                   srcset="/images/car-spotter/v1.4/iphone-reveal-480.webp 480w, /images/car-spotter/v1.4/iphone-reveal-720.webp 720w"
                   sizes="(min-width: 900px) 30vw, (min-width: 600px) 44vw, 88vw"
-                  alt="The matching Toyota Camry reveal, marked correct, with a fact and Next action."
+                  alt="The Ram 1500 TRX reveal, marked Spotted, with 100 points, a fact about the truck, and a Next Car button."
                   width="1320"
                   height="2868"
                   loading="lazy"
@@ -872,8 +771,8 @@ const categoryKey = projectCategoryKey(data.category);
                 <span class="vhidden"> (opens in a new tab)</span>
               </a>
               <figcaption>
-                Reveal: the same car shown whole, with its recorded verdict and
-                note.
+                Reveal: the full Ram 1500 TRX, the Spotted verdict, and the
+                Next Car button.
               </figcaption>
             </figure>
             <figure class="cs__shot">
@@ -896,11 +795,12 @@ const categoryKey = projectCategoryKey(data.category);
                 <span class="vhidden"> (opens in a new tab)</span>
               </a>
               <figcaption>
-                Progress: rank, the last seven days and XP. Demo values, not a
-                business metric.
+                Progress: Daily Driver rank, the last seven days, and XP.
+                The figures are demo values from the app.
               </figcaption>
             </figure>
           </div>
+          <CaseStudyContentsReturn />
         </section>
 
         <section id="wall" class="cs__wall" aria-labelledby="wall-title">
@@ -920,25 +820,16 @@ const categoryKey = projectCategoryKey(data.category);
 
         <section id="identity" class="container-site cs__post" aria-labelledby="identity-title">
           <header class="cs__post-head">
-            <div class="cs__post-sxn">
-              <span class="cs__post-eyebrow">03 / Identity</span>
-            </div>
-            <h2 class="cs__post-title" id="identity-title">A headlamp mark, unmistakably CarSpotter.</h2>
+            <h2 class="cs__post-title" id="identity-title">The headlamp mark</h2>
           </header>
           <div class="cs__post-body">
             <p>
-              The current identity is built around a chartreuse "C" drawn as a
-              headlamp: a beam, a housing, a car caught at night. It fits what
-              the game actually asks of a player, which is to read a car from
-              the small detail that catches the light first.
+              I drew the chartreuse “C” as a headlamp. The mark uses the
+              same kind of small detail players look for in the game.
             </p>
             <p>
-              The palette is restrained: chartreuse on near-black with a chalk
-              white for type. The accent is spent on the actions and the
-              instruments that matter, and the photography — real cars, real
-              crops — carries everything else. I kept the photographic game
-              content distinct from the mark, so the identity does not suggest
-              a driving or racing mode.
+              Chartreuse marks actions and game controls. Near-black and
+              chalk-white type leave room for the car photography.
             </p>
             <p>
               The board below documents the earlier identity as it shipped in
@@ -964,23 +855,17 @@ const categoryKey = projectCategoryKey(data.category);
 
         <section id="results" class="container-site cs__post" aria-labelledby="results-title">
           <header class="cs__post-head">
-            <div class="cs__post-sxn">
-              <span class="cs__post-eyebrow">04 / A clearer result</span>
-            </div>
-            <h2 class="cs__post-title" id="results-title">Show the round outcome, not an internal category.</h2>
+            <h2 class="cs__post-title" id="results-title">Four versions of the result card</h2>
           </header>
           <div class="cs__post-body">
             <p>
-              The result card was redrawn four times in five months, and each pass
-              asked a narrower question than the one before it. July answered in
-              letters nobody explained. October kept the letters but printed the
-              legend, then dropped the letters a day later. November stopped being
-              a scoreboard at all and named the car you actually guessed. Each
-              version is dated by the day it shipped.
+              The July result card used letters for car parts. On October 16
+              I added a legend. The next day I removed the letters. The
+              November version named the car the player guessed.
             </p>
             <p>
-              The same outcome language carries into the exported card, where the
-              car names and clue photos stay out of it.
+              The shared card preserves the score and keeps car names
+              and clue photos private so it won’t spoil the round.
             </p>
           </div>
 
@@ -1079,9 +964,9 @@ const categoryKey = projectCategoryKey(data.category);
                 </div>
               </div>
             </li>
-            <li class="cs__evo-step cs__evo-step--current">
+            <li class="cs__evo-step cs__evo-step--paired">
               <div class="cs__evo-head">
-                <span class="cs__evo-era">November 2026 · v1.4 <span class="cs__evo-flag">current</span></span>
+                <span class="cs__evo-era">November 2026 · v1.4</span>
                 <time class="cs__evo-date" datetime="2026-11-05">2026-11-05</time>
                 <span class="cs__evo-num" aria-hidden="true">04</span>
               </div>
@@ -1137,21 +1022,12 @@ const categoryKey = projectCategoryKey(data.category);
             <div class="cs__evo-detail-body">
               <h3 class="cs__evo-detail-title">A miss now tells you what you said.</h3>
               <p>
-                Every row carries three things: the car, how long you took, and
-                whether it landed. Where it did not, the row prints the answer you
-                chose underneath it, so the correction happens on the result
-                screen rather than later in a comment thread.
-              </p>
-              <p>
-                That sounds small. It changes what the screen is for. The earlier
-                card graded you. This one teaches you the name you were missing,
-                which is the only thing a car-spotting game can usefully give
-                back.
+                Each row shows the car, your time, and whether you got it right.
+                When you miss, your guess sits under the correct name so you can
+                compare the two while the round is still fresh.
               </p>
               <p class="cs__evo-detail-aside">
-                Different recorded runs. This is a comparison of visual language,
-                not a measured performance result, and no conversion claim is
-                attached to it.
+                The screenshots show different recorded runs.
               </p>
             </div>
             <figure class="cs__evo-detail-figure">
@@ -1179,56 +1055,35 @@ const categoryKey = projectCategoryKey(data.category);
 
         <section id="engineering" class="container-site cs__post" aria-labelledby="engineering-title">
           <header class="cs__post-head">
-            <div class="cs__post-sxn">
-              <span class="cs__post-eyebrow">05 / Engineering judgement</span>
-            </div>
-            <h2 class="cs__post-title" id="engineering-title">Keep the game state and its content dependable.</h2>
+            <h2 class="cs__post-title" id="engineering-title">Saved rounds and media validation</h2>
           </header>
           <div class="cs__post-body">
             <p>
-              The work extends beyond the visible screens. Game rules, saved
-              progress and media references need to remain dependable across
-              interruptions and updates. I separate game logic from presentation
-              so changes to the interface can be checked without rewriting the
-              scoring rules.
+              I separated scoring and saved progress from the interface,
+              so I can test changes to a screen without rewriting game rules.
             </p>
             <p>
-              One earlier failure involved media references tied to an
-              installation-specific file location. The design response was to use
-              stable references and validate media before trusting it. A file
-              existing at a hash-shaped path is not enough: the bytes must be
-              checked against the expected identity.
+              An earlier build stored media paths tied to a particular
+              installation. I switched to stable references and verify the
+              file contents against the expected hash.
             </p>
             <p>
-              For the latest interface work, the practical checks are concrete:
-              complete answer labels at larger text sizes, reachable reveal
-              actions, a usable static state with Reduce Motion, and a run that
-              can resume without losing its score. Simulator evidence and device
-              checks need to be reported separately.
+              For each interface revision I check that answer labels fit at
+              larger text sizes, reveal actions stay reachable, Reduce Motion
+              leaves a usable screen, and a resumed run keeps its score.
             </p>
           </div>
         </section>
 
         <section id="marketing" class="container-site cs__post cs__post--alt" aria-labelledby="marketing-title">
           <header class="cs__post-head">
-            <div class="cs__post-sxn">
-              <span class="cs__post-eyebrow">06 / The product outside the app</span>
-            </div>
-            <h2 class="cs__post-title" id="marketing-title">Give the store artwork the same clarity as the game.</h2>
+            <h2 class="cs__post-title" id="marketing-title">App Store artwork</h2>
           </header>
           <div class="cs__post-body">
             <p>
-              I developed new store artwork around the experience itself:
-              identify a detail, see the whole car, then finish a run. The
-              identity-led brand artwork and the gameplay-led creative have
-              different jobs, but use the same visual system.
-            </p>
-            <p>
-              The screenshot experiment is a separate piece of work. I keep
-              visual design decisions separate from claims about acquisition: a
-              new asset is a hypothesis, and an early percentage change is not a
-              proven win. The creative examples here are not presented as
-              evidence of conversion lift.
+              I designed the store artwork around three moments from the
+              game: the cropped photo, the full-car reveal, and the result.
+              The brand board and gameplay artwork share a palette and type.
             </p>
           </div>
           <figure class="cs__board">
@@ -1240,37 +1095,31 @@ const categoryKey = projectCategoryKey(data.category);
               class="cs__board-pic"
             />
             <figcaption>
-              Creative studies based on real captures. No conversion lift is
-              attributed to these images.
+              Three store artwork studies based on gameplay captures.
             </figcaption>
           </figure>
+          <CaseStudyContentsReturn />
         </section>
 
 
         <section id="campaign" class="container-site cs__post cs__post--alt" aria-labelledby="campaign-title">
           <header class="cs__post-head">
-            <div class="cs__post-sxn">
-              <span class="cs__post-eyebrow">07 / From gameplay to campaign</span>
-            </div>
-            <h2 class="cs__post-title" id="campaign-title">From gameplay to campaign.</h2>
+            <h2 class="cs__post-title" id="campaign-title">The iPhone and iPad App Store previews</h2>
           </header>
           <div class="cs__post-body">
             <p>
-              The App Store gives you thirty seconds and a three-second scroll. I
-              wanted the preview to teach the game rather than describe it, so I
-              built both films as code instead of cutting them in a timeline.
-              These are the two files attached to the 1.4 listing, one per slot
-              Apple serves: a vertical film for iPhone and a landscape film for
-              iPad.
+              I built both previews in code so they could show a question and
+              a reveal in one short clip. The 1.4 listing used a portrait
+              version for iPhone and a landscape version for iPad.
             </p>
           </div>
 
           <div class="cs__films">
             <figure class="cs__film">
               <figcaption>
-                <span class="cs__film-label">iPhone preview · 886 × 1920</span>
-                Twenty-eight seconds, 864 frames. A detail, the whole car, then
-                the run that follows it, cut to the app's own cues.
+                <span class="cs__film-label">iPhone preview</span>
+                The portrait cut shows two guesses, with answer choices below
+                each photo.
               </figcaption>
               <div class="cs__film-frame cs__film-frame--phone">
                 <video
@@ -1280,23 +1129,42 @@ const categoryKey = projectCategoryKey(data.category);
                   playsinline
                   width="720"
                   height="1560"
-                  poster="/media/car-spotter/app-preview-iphone-poster.jpg"
-                  aria-label="CarSpotter iPhone App Store preview: twenty-eight seconds of real gameplay, opening on a detail and pulling back to the whole car."
+                  poster="/media/car-spotter/app-preview-iphone-poster-small.webp"
+                  data-poster-src="/media/car-spotter/app-preview-iphone-poster.jpg"
+                  aria-label="CarSpotter iPhone App Store preview"
                 >
                   <source src="/media/car-spotter/app-preview-iphone-720.mp4" type="video/mp4" />
+                  <track default kind="captions" srclang="en" label="English" src="/media/car-spotter/app-preview-iphone.vtt" />
                   <p>
                     Your browser cannot play this video.
                     <a href="/media/car-spotter/app-preview-iphone-720.mp4">Download the iPhone preview</a>.
                   </p>
                 </video>
               </div>
+              <details class="cs__film-description">
+                <summary>Read the iPhone preview description</summary>
+                <p>
+                  A close-up pulls back to a lineup of cars and the CarSpotter
+                  wordmark. In Daily 5, a grille and headlight appear above four
+                  choices and a five-second clock. The reveal shows a white
+                  Ford F-150 marked Spotted. A second clue shows a rear fender,
+                  then reveals a Hyundai Tucson with a combo bonus.
+                </p>
+                <p>
+                  A Daily result shows 4 of 5 correct and 954 points. Progress
+                  shows Daily Driver rank and the last seven days. Extra Laps
+                  offers nine three-car packs. Muscle Memory opens on a blue
+                  car’s headlight and four guesses. The lineup returns with the
+                  words “Every day. Five cars.”
+                </p>
+              </details>
             </figure>
 
             <figure class="cs__film">
               <figcaption>
-                <span class="cs__film-label">iPad preview · 1600 × 1200</span>
-                The same three acts composed for a 4:3 board, where the answer
-                column sits beside the photograph instead of under it.
+                <span class="cs__film-label">iPad preview</span>
+                The landscape cut puts the choices beside the photo and goes
+                from one reveal to a Daily result.
               </figcaption>
               <div class="cs__film-frame cs__film-frame--wide">
                 <video
@@ -1306,16 +1174,34 @@ const categoryKey = projectCategoryKey(data.category);
                   playsinline
                   width="960"
                   height="720"
-                  poster="/media/car-spotter/app-preview-ipad-poster.jpg"
-                  aria-label="CarSpotter iPad App Store preview: the same twenty-eight second film composed for a landscape tablet."
+                  poster="/media/car-spotter/app-preview-ipad-poster-small.webp"
+                  data-poster-src="/media/car-spotter/app-preview-ipad-poster.jpg"
+                  aria-label="CarSpotter iPad App Store preview"
                 >
                   <source src="/media/car-spotter/app-preview-ipad-960.mp4" type="video/mp4" />
+                  <track default kind="captions" srclang="en" label="English" src="/media/car-spotter/app-preview-ipad.vtt" />
                   <p>
                     Your browser cannot play this video.
                     <a href="/media/car-spotter/app-preview-ipad-960.mp4">Download the iPad preview</a>.
                   </p>
                 </video>
               </div>
+              <details class="cs__film-description">
+                <summary>Read the iPad preview description</summary>
+                <p>
+                  A close-up pulls back to a lineup of cars and the CarSpotter
+                  wordmark. In Daily 5, a grille and headlight sit beside four
+                  choices and a five-second clock. The reveal shows a white
+                  Ford F-150 marked Spotted. A Daily result shows 3 of 5 correct
+                  and 607 points, with hits and misses in a second column.
+                </p>
+                <p>
+                  Progress shows Daily Driver rank, XP, and a seven-day streak.
+                  Extra Laps lays out nine three-car packs in a grid. Muscle
+                  Memory opens on a blue car’s headlight, with the answers at
+                  right. The lineup returns with the words “Every day. Five cars.”
+                </p>
+              </details>
             </figure>
 
           <div class="cs__post-body cs__post-body--aside">
@@ -1328,12 +1214,8 @@ const categoryKey = projectCategoryKey(data.category);
               identically. Nothing is keyframed by hand.
             </p>
             <p>
-              Apple's rules turned out to be a design constraint rather than a
-              checklist: previews may show only content from inside the app,
-              must use plain transitions, and should carry a single score. So
-              the intro and outro are built from two files the app already
-              ships, the Home hero artwork and the wordmark. No stock footage,
-              and no invented title card.
+              Apple limits previews to what people see in the app. I used the
+              Home artwork and wordmark in both cuts, with simple transitions.
             </p>
             <p>
               The intro performs the mechanic instead of explaining it. The
@@ -1346,13 +1228,10 @@ const categoryKey = projectCategoryKey(data.category);
               66 per cent with its top edge dissolving into ink.
             </p>
             <p>
-              Audio is the game's, not a library's. <code>city.mp3</code> runs
-              unbroken across all three acts, and every one-shot is the cue the
-              app fires at that moment. One problem surfaced before mixing: the
-              raw samples span 30 dB, from -9 to -39 dBFS, so any mix either
-              buried the cues or clipped. I normalised the whole library first,
-              -3 per one-shot and -9 for the bed, and only then made a mixing
-              decision.
+              The soundtrack uses the game’s <code>city.mp3</code> and the cues
+              the app plays at each moment. The samples ranged from −39 to
+              −9 dBFS. To keep quiet cues audible and loud ones from clipping,
+              I normalized the cues to −3 dBFS and the music bed to −9 dBFS.
             </p>
             <p>
               The check that earned its keep was cutting from real simulator
@@ -1375,14 +1254,12 @@ const categoryKey = projectCategoryKey(data.category);
             </p>
           </div>
         </div>
+          <CaseStudyContentsReturn />
         </section>
 
         <section id="reflection" class="container-site cs__post cs__post--last" aria-labelledby="reflection-title">
           <header class="cs__post-head">
-            <div class="cs__post-sxn">
-              <span class="cs__post-eyebrow">08 / What this work taught me</span>
-            </div>
-            <h2 class="cs__post-title" id="reflection-title">Simplification has to reach the data as well as the screen.</h2>
+            <h2 class="cs__post-title" id="reflection-title">What changed and what I’m checking next</h2>
           </header>
           <div class="cs__post-body">
             <p>
@@ -1391,21 +1268,16 @@ const categoryKey = projectCategoryKey(data.category);
               decision fair.
             </p>
             <p>
-              CarSpotter remains an ongoing product. Next I want to understand
-              how people read the result, whether they return to play, and which
-              store presentation earns meaningful downloads. Those findings will
-              guide the next iteration.
+              Next I want to see how players read the updated result,
+              whether they come back to play, and which App Store artwork
+              brings in downloads.
             </p>
           </div>
 
           <div class="cs__closing">
             <div class="cs__download" role="group" aria-label="Get CarSpotter">
               <div class="cs__download-copy">
-                <h2 class="cs__download-title">Try the product.</h2>
-                <p class="cs__download-sub">
-                  The case study explains the decisions. The app lets you judge
-                  the experience.
-                </p>
+                <h2 class="cs__download-title">Play CarSpotter</h2>
               </div>
               <div class="cs__download-actions">
                 <AppStoreBadge href={data.appStoreUrl!} height={48} project={project.slug} cta="case-study-download-cta" />
@@ -1441,12 +1313,9 @@ const categoryKey = projectCategoryKey(data.category);
 
     {project.slug === 'magtek-platform' && (
       <>
-        <section class="container-site cs__post">
+        <section id="product-pages" class="container-site cs__post" aria-labelledby="product-pages-title" tabindex="-1">
           <header class="cs__post-head">
-            <div class="cs__post-sxn">
-              <span class="cs__post-eyebrow">Hardware experience</span>
-            </div>
-            <h2 class="cs__post-title">Pattern-driven product pages.</h2>
+            <h2 class="cs__post-title" id="product-pages-title">Pattern-driven product pages.</h2>
             <p class="cs__post-sub">
               The hardware portfolio spans card readers, OEM
               components, check scanners, and issuance hardware. Each
@@ -1497,31 +1366,22 @@ const categoryKey = projectCategoryKey(data.category);
             </figure>
           </div>
           <p class="cs__post-closing">
-            The same template carries every category. Eyebrow, title,
-            buyer-facing copy on the left. Product photography on the
-            right. Twin CTAs: "Contact Us" and "View products". Below
-            the hero, a sticky horizontal sub-nav keeps the four
-            hardware categories one click apart with the current
-            section highlighted. A buyer who lands on Card readers
-            from search can scan adjacent categories without
-            round-tripping through the main nav. The product page
-            stops being a destination and starts behaving like a
-            shop floor.
+            Every category uses the same template, with the description and
+            actions on the left and product photography on the right. Below
+            the hero, a sticky navigation bar highlights the current hardware
+            category and links to the other three. Buyers who arrive from
+            search can browse the range from the page they land on.
           </p>
+          <CaseStudyContentsReturn />
         </section>
 
-        <section class="container-site cs__post cs__post--alt">
+        <section id="magensa" class="container-site cs__post cs__post--alt" aria-labelledby="magensa-title" tabindex="-1">
           <header class="cs__post-head">
-            <div class="cs__post-sxn">
-              <span class="cs__post-eyebrow">Magensa, a MagTek company</span>
-            </div>
-            <h2 class="cs__post-title">A subsidiary that needed to feel its own.</h2>
+            <h2 class="cs__post-title" id="magensa-title">A separate site for Magensa</h2>
             <p class="cs__post-sub">
-              Magensa carries its own product identity inside the
-              MagTek family: gateway, eCommerce, tokenization, PIN
-              services, reader management. The brief was to keep it
-              inside the family without making it feel like the same
-              site with a recolored stripe.
+              Magensa needed its own navigation and visual identity within
+              the shared platform. Its site covers the gateway, eCommerce,
+              tokenization, PIN services and reader management.
             </p>
           </header>
           <div class="cs__shot-grid cs__shot-grid--2">
@@ -1548,19 +1408,15 @@ const categoryKey = projectCategoryKey(data.category);
                 loading="lazy"
               />
               <figcaption>
-                On scroll the header compacts and surfaces a primary
-                "Get Started" CTA. The header earns its way into the
-                buyer's attention instead of demanding it on load.
+                The header compacts on scroll and shows the Get Started link.
               </figcaption>
             </figure>
           </div>
           <p class="cs__post-closing">
-            The "Old Way / Magensa Way" comparison runs across the
-            product pages. A visual structure that carries the sales
-            argument without paragraphs of marketing copy. The
-            subsidiary feels like its own product because it is one,
-            and the design treats it that way.
+            A side-by-side comparison on the product pages shows how the
+            Magensa workflow differs from the process it replaces.
           </p>
+          <CaseStudyContentsReturn />
         </section>
 
       </>
@@ -1568,20 +1424,13 @@ const categoryKey = projectCategoryKey(data.category);
 
     {project.slug === 'financial-platforms' && (
       <>
-        <section class="container-site cs__visuals">
-          <AdvisorVisual />
-        </section>
-        <section class="container-site cs__post">
+        <section id="institution-websites" class="container-site cs__post" aria-labelledby="institution-websites-title" tabindex="-1">
           <header class="cs__post-head">
-            <div class="cs__post-sxn">
-              <span class="cs__post-eyebrow">Client portals</span>
-            </div>
-            <h2 class="cs__post-title">Across major wealth and banking institutions.</h2>
+            <h2 class="cs__post-title" id="institution-websites-title">Public websites of selected institutions</h2>
             <p class="cs__post-sub">
-              A sample of advisor- and customer-facing portals built
-              on InvestCloud's framework. Same underlying platform,
-              every implementation adapted to the institution's brand,
-              structure, and IA.
+              These public homepages show the brands of six institutions
+              that used InvestCloud’s framework. The advisor and customer
+              portals were separate sites.
             </p>
           </header>
           <div class="cs__shot-grid cs__shot-grid--3">
@@ -1610,29 +1459,20 @@ const categoryKey = projectCategoryKey(data.category);
               <figcaption>Northwestern Mutual</figcaption>
             </figure>
           </div>
+          <CaseStudyContentsReturn />
         </section>
       </>
     )}
 
     {project.slug === 'elmulator' && (
       <>
-        <section class="container-narrow cs__pull">
-          <p class="cs__pull-text">
-            Two servers, one scenario, and a diff that never lets them disagree.
-          </p>
-          <span class="cs__pull-caption">Where the trust comes from</span>
-        </section>
 
-        <section class="container-site cs__post">
+        <section id="bluetooth-tests" class="container-site cs__post" aria-labelledby="bluetooth-tests-title" tabindex="-1">
           <header class="cs__post-head">
-            <div class="cs__post-sxn">
-              <span class="cs__post-eyebrow">The pitch in one image</span>
-            </div>
-            <h2 class="cs__post-title">Your real Bluetooth code, tested with no hardware.</h2>
+            <h2 class="cs__post-title" id="bluetooth-tests-title">Bluetooth tests without a car</h2>
             <p class="cs__post-sub">
-              The app connects to a scripted ELM327 exactly as it would to a
-              real adapter, over a mock BLE central, and the whole scan runs
-              green on an ordinary CI runner. No car, no adapter, no radio.
+              The app connects to a scripted ELM327 through a mock Bluetooth
+              central. The same scan can run on an ordinary CI runner.
             </p>
           </header>
           <div class="cs__shot-grid">
@@ -1645,20 +1485,16 @@ const categoryKey = projectCategoryKey(data.category);
                 loading="lazy"
               />
               <figcaption>
-                One image, the whole idea. The app talks to elmulator instead
-                of a car, and CI goes green with the three things you normally
-                need, car, adapter, radio, struck out.
+                How the app exchanges commands with the scripted adapter.
               </figcaption>
             </figure>
           </div>
+          <CaseStudyContentsReturn />
         </section>
 
-        <section class="container-site cs__post cs__post--alt">
+        <section id="scenario-surfaces" class="container-site cs__post cs__post--alt" aria-labelledby="scenario-surfaces-title" tabindex="-1">
           <header class="cs__post-head">
-            <div class="cs__post-sxn">
-              <span class="cs__post-eyebrow">One engine, every surface</span>
-            </div>
-            <h2 class="cs__post-title">Six ways to fake the same adapter.</h2>
+            <h2 class="cs__post-title" id="scenario-surfaces-title">Six ways to run an adapter scenario</h2>
             <p class="cs__post-sub">
               A single scenario engine backs an in-process double, a
               CoreBluetooth-Mock bridge for real CBCentralManager code, an
@@ -1683,36 +1519,26 @@ const categoryKey = projectCategoryKey(data.category);
               </figcaption>
             </figure>
           </div>
+          <CaseStudyContentsReturn />
         </section>
 
         <section class="container-site cs__post">
           <header class="cs__post-head">
-            <div class="cs__post-sxn">
-              <span class="cs__post-eyebrow">The receipt</span>
-            </div>
-            <h2 class="cs__post-title">Green on a runner with no radio.</h2>
-            <p class="cs__post-sub">
-              The suite that ships with elmulator runs a full BLE scan against
-              a scripted adapter, reassembles a reply split across many
-              notifications, and refuses to crash on garbage, all on a plain
-              macOS runner.
-            </p>
+            <h2 class="cs__post-title">What Swift CI tested</h2>
           </header>
-          <div class="cs__shot-grid">
-            <figure class="cs__shot">
-              <img
-                src="/images/elmulator/demo.svg"
-                alt="A terminal running swift test against elmulator: connects over BLE and reads a stored P0420, reassembles a reply split across many BLE notifications, does not crash on malformed adapter output, then 3 tests passed on a plain macOS runner with zero hardware."
-                width="820"
-                height="372"
-                loading="lazy"
-              />
-              <figcaption>
-                Real CoreBluetooth code, a scripted adapter, and a green run
-                with zero hardware attached.
-              </figcaption>
-            </figure>
-          </div>
+          <figure id="ci-evidence" class="cs__ci-evidence" aria-labelledby="ci-evidence-caption" tabindex="-1">
+            <figcaption id="ci-evidence-caption">
+              Swift suite · <time datetime="2026-12-05">December 5, 2026</time> · <code>f79d0ef</code>
+            </figcaption>
+            <p><strong>73 tests passed</strong> on the macOS runner.</p>
+            <p>With a scripted adapter and no Bluetooth radio, the app could:</p>
+            <ul>
+              <li>Connect and read a stored P0420 fault code.</li>
+              <li>Reassemble a reply split across Bluetooth notifications.</li>
+              <li>Handle malformed adapter output without crashing.</li>
+            </ul>
+            <a href="https://github.com/qadanm/elmulator/actions/runs/47515922393">View the run on GitHub</a>
+          </figure>
           <p class="cs__post-closing">
             elmulator ships the way a dependency should: <code>pip install elmulator</code>,
             a package on the Swift Package Index, and a one-line GitHub Action
@@ -1721,6 +1547,7 @@ const categoryKey = projectCategoryKey(data.category);
             open-source counterpart to the car apps, the same domain taken down
             a layer and handed to anyone building on iOS OBD2.
           </p>
+          <CaseStudyContentsReturn />
         </section>
       </>
     )}
@@ -1735,7 +1562,7 @@ const categoryKey = projectCategoryKey(data.category);
         </div>
 
         <a
-          href={`/work/${next.slug}`}
+          href={`/work/${next.slug}/`}
           class:list={['cs__next', next.slug === 'car-spotter' && 'cs__next--carspotter']}
           data-track="cta_click"
           data-track-cta="next-project"
@@ -1768,7 +1595,7 @@ const categoryKey = projectCategoryKey(data.category);
 
         <div class="cs__footer-actions">
           <a
-            href="/work"
+            href="/work/"
             class="cs__btn-secondary"
             data-track="cta_click"
             data-track-cta="all-projects"
@@ -1783,7 +1610,7 @@ const categoryKey = projectCategoryKey(data.category);
             data-track-loc="case-study-footer"
             data-track-from={project.slug}
           >
-            Get in touch
+            Contact
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
@@ -1793,22 +1620,49 @@ const categoryKey = projectCategoryKey(data.category);
     </footer>
   </article>
 
-  <CaseStudyMobileBar projectTitle={data.title} />
-
 <script is:inline>
-  // One audible owner per page: starting a video pauses any other. Ordinary
-  // browsing stays quiet because nothing loads or plays until a press.
+  // Capture play events so this also works after Astro page swaps.
   (() => {
     if (window.__csVideoInit) return;
     window.__csVideoInit = true;
-    document.querySelectorAll('video').forEach((v) => {
-      v.addEventListener('play', () => {
-        document.querySelectorAll('video').forEach((other) => {
-          if (other !== v && !other.paused) other.pause();
-        });
+    document.addEventListener('play', (event) => {
+      const video = event.target;
+      if (!(video instanceof HTMLVideoElement) || !video.closest('.cs')) return;
+      document.querySelectorAll('.cs video').forEach((other) => {
+        if (other !== video && !other.paused) other.pause();
       });
-    });
+    }, true);
   })();
+</script>
+
+<script>
+  let posterObserver: IntersectionObserver | undefined;
+
+  function observePreviewPosters() {
+    posterObserver?.disconnect();
+    if (typeof IntersectionObserver !== 'function') return;
+
+    const previews = document.querySelectorAll<HTMLVideoElement>('video[data-poster-src]');
+    if (!previews.length) return;
+
+    const observer = posterObserver ??= new IntersectionObserver((entries, observer) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting || !(target instanceof HTMLVideoElement)) continue;
+        const fullPoster = target.dataset.posterSrc;
+        if (fullPoster) {
+          target.poster = fullPoster;
+          delete target.dataset.posterSrc;
+        }
+        observer.unobserve(target);
+      }
+    }, { rootMargin: '300px 0px' });
+
+    previews.forEach(video => observer.observe(video));
+  }
+
+  observePreviewPosters();
+  document.addEventListener('astro:page-load', observePreviewPosters);
+  document.addEventListener('astro:before-swap', () => posterObserver?.disconnect());
 </script>
 </BaseLayout>
 
@@ -1834,23 +1688,23 @@ const categoryKey = projectCategoryKey(data.category);
 
   .cs--car-spotter         { --plane: #D7FF24; --ink: #101313; }  /* CarSpotterArtifact */
   .cs--vinly               { --plane: #EA580C; --ink: #1A120B; }  /* VinlyArtifact */
-  .cs--chatobd2            { --plane: #F59E0B; --ink: #1F1408; }  /* VerdictArtifact — check-engine amber */
+  .cs--obd-reader          { --plane: #6CA4EE; --ink: #101C2B; }
   .cs--elmulator           { --plane: #0969DA; --ink: #FFFFFF; }  /* ElmulatorArtifact — GitHub blue; it ships on the Marketplace */
   .cs--vinplain            { --plane: #D7261E; --ink: #FFFFFF; }  /* vinplain — the public-record red */
   .cs--magtek-platform     { --plane: #1E40AF; --ink: #FFFFFF; }  /* PlatformArtifact */
-  .cs--financial-platforms { --plane: #0E1A33; --ink: #FFFFFF; }  /* AdvisorArtifact */
+  .cs--financial-platforms { --plane: #0E1A33; --ink: #FFFFFF; }
 
   /* Page-level accent atmosphere — sits behind the header. */
   .cs__header {
     position: relative;
-    padding-top: calc(60px + var(--space-8));
+    padding-top: calc(var(--qh-header-offset) + var(--space-5));
     padding-bottom: var(--space-8);
   }
 
   @media (min-width: 768px) {
     .cs__header {
-      padding-top: calc(64px + var(--space-12));
-      padding-bottom: var(--space-10);
+      padding-top: calc(var(--qh-header-offset) + var(--space-10));
+      padding-bottom: var(--space-8);
     }
   }
 
@@ -1861,6 +1715,18 @@ const categoryKey = projectCategoryKey(data.category);
   }
 
   .cs__header-copy { min-width: 0; }
+
+  .cs__primary-action { margin-top: var(--space-4); }
+
+  .cs__primary-action .cs__get-site {
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .cs__primary-action .cs__get-site:hover { color: var(--color-accent); }
 
   .cs__back {
     display: inline-flex;
@@ -1882,30 +1748,13 @@ const categoryKey = projectCategoryKey(data.category);
     transform: translateX(-2px);
   }
 
-  /* Numbered case-study head */
+  /* Project category and company */
   .cs__sxn {
     display: flex;
     align-items: center;
     gap: 10px;
     margin-bottom: var(--space-6);
     flex-wrap: wrap;
-  }
-
-  .cs__sxn-num {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 22px;
-    padding: 0 8px;
-    border-radius: 4px;
-    border: 1px solid var(--color-border);
-    background-color: var(--color-bg-elevated);
-    color: var(--color-text);
-    font-family: var(--font-body);
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    line-height: 1;
   }
 
   .cs__sxn-tag {
@@ -1923,14 +1772,6 @@ const categoryKey = projectCategoryKey(data.category);
     letter-spacing: .015em;
   }
 
-  .cs__sxn-tag::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    background: var(--color-accent);
-    clip-path: polygon(0 0, 4px 0, 6px 2px, 2px 2px);
-  }
-
   .cs__sxn-company {
     display: inline-flex;
     align-items: center;
@@ -1945,20 +1786,6 @@ const categoryKey = projectCategoryKey(data.category);
     line-height: 1;
   }
 
-  .cs__sxn-rule {
-    flex: 1;
-    height: 1px;
-    background: linear-gradient(to right, var(--color-border), transparent);
-    min-width: 40px;
-  }
-
-  .cs__sxn-meta {
-    margin-left: auto;
-    font-family: var(--font-body);
-    font-size: 11px;
-    color: var(--color-text-muted);
-  }
-
   .cs__title {
     font-family: var(--font-display);
     font-size: clamp(38px, 9vw, 88px);
@@ -1968,6 +1795,8 @@ const categoryKey = projectCategoryKey(data.category);
     color: var(--color-text);
     margin-bottom: var(--space-4);
     max-width: 16ch;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
   }
 
   /* Accent rule under the headline — picks up the project color */
@@ -1984,14 +1813,12 @@ const categoryKey = projectCategoryKey(data.category);
   .cs__lede {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
-    margin-bottom: var(--space-8);
+    gap: var(--space-3);
   }
 
   @media (min-width: 768px) {
     .cs__lede {
-      gap: var(--space-5);
-      margin-bottom: var(--space-10);
+      gap: var(--space-4);
     }
   }
 
@@ -2152,10 +1979,6 @@ const categoryKey = projectCategoryKey(data.category);
     font-weight: 700;
     letter-spacing: -0.015em;
     margin-bottom: 6px;
-  }
-  .cs__download-sub {
-    font-size: 14px;
-    color: var(--color-text-muted);
   }
   .cs__download-actions {
     display: flex;
@@ -2344,98 +2167,41 @@ const categoryKey = projectCategoryKey(data.category);
   .cs__reader-main { min-width: 0; }
   .cs__rail { display: none; }
 
+  .cs__contents {
+    border-block: 1px solid var(--color-border);
+  }
+
+  .cs__contents summary {
+    min-height: 44px;
+    padding-block: 12px;
+    cursor: pointer;
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 600;
+    scroll-margin-top: calc(var(--header-h) + var(--space-4));
+  }
+
+  .cs__contents summary::marker { color: var(--color-accent); }
+  .cs__contents[open] { padding-bottom: var(--space-3); }
+
   @media (min-width: 900px) {
     .cs__reader {
-      grid-template-columns: 200px minmax(0, 1fr);
+      grid-template-columns: 180px minmax(0, 1fr);
       gap: var(--space-8);
       align-items: start;
     }
+    .cs__contents { display: none; }
     .cs__rail {
       display: block;
       position: sticky;
       top: calc(var(--header-h) + var(--space-6));
-    }
-    .cs__rail-inner {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-3);
-      padding-top: calc(60px + var(--space-4));
-    }
-    .cs__rail-eyebrow {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      line-height: 1.5;
-      letter-spacing: .04em;
-      color: var(--color-text-muted);
+      margin-top: calc(var(--qh-header-offset) + var(--space-10));
     }
     .cs__rail-title {
-      font-family: var(--font-display);
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -.025em;
-      line-height: 1.05;
+      margin: 0 0 var(--space-2);
+      font-size: 14px;
+      font-weight: 600;
       color: var(--color-text);
-    }
-    .cs__rail-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      line-height: 1.5;
-      color: var(--color-accent);
-    }
-    .cs__rail-status-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: currentColor;
-      flex: none;
-    }
-    .cs__rail-link,
-    .cs__rail-contact {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-      font-family: var(--font-body);
-      font-size: 12px;
-      font-weight: 500;
-      line-height: 1.4;
-      color: var(--color-text);
-      text-decoration: none;
-      border-top: 1px solid var(--color-border);
-      padding-top: var(--space-3);
-      margin-top: var(--space-1);
-    }
-    .cs__rail-link:hover,
-    .cs__rail-contact:hover { color: var(--color-accent); }
-    .cs__rail-nav {
-      border-top: 1px solid var(--color-border);
-      padding-top: var(--space-3);
-      margin-top: var(--space-1);
-    }
-    .cs__rail-nav ol {
-      list-style: none;
-      margin: var(--space-2) 0 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .cs__rail-nav a {
-      display: flex;
-      align-items: center;
-      min-height: 44px;
-      font-family: var(--font-body);
-      font-size: 12px;
-      line-height: 1.45;
-      color: var(--color-text-muted);
-      text-decoration: none;
-    }
-    .cs__rail-nav a:hover { color: var(--color-accent); }
-    .cs__rail-contact {
-      color: var(--color-accent);
-      margin-top: auto;
     }
   }
 
@@ -2446,19 +2212,13 @@ const categoryKey = projectCategoryKey(data.category);
     }
   }
 
-  @media (min-width: 1024px) {
-    .cs__rail-inner {
-      padding-top: calc(64px + var(--space-12));
-    }
-  }
-
   @media (min-width: 900px) and (max-height: 800px) {
     .cs__rail { position: static; }
   }
 
   @media (min-width: 1200px) {
     .cs__reader {
-      grid-template-columns: 220px minmax(0, 1fr);
+      grid-template-columns: 200px minmax(0, 1fr);
       gap: var(--space-12);
     }
   }
@@ -2475,12 +2235,6 @@ const categoryKey = projectCategoryKey(data.category);
     margin-inline: auto;
   }
 
-  @media (min-width: 900px) {
-    .cs__navwrap { display: none; }
-  }
-
-  /* Cover frame — wraps the cover image or artifact in a card-style
-     container with corner crosshairs matching the project cards. */
   .cs__cover-wrap {
     padding-top: var(--space-8);
     padding-bottom: var(--space-8);
@@ -2511,23 +2265,13 @@ const categoryKey = projectCategoryKey(data.category);
     padding-bottom: var(--space-12);
   }
 
-  .cs__facts-head {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 20px;
-  }
-
-  /* Jump list, immediately under the cover. The nav is a hairline rule, not
-     a card. */
-  .cs__navwrap {
-    padding-bottom: var(--space-10);
-  }
-
-  @media (min-width: 768px) {
-    .cs__navwrap {
-      padding-bottom: var(--space-12);
-    }
+  .cs__facts-title {
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-display);
+    font-size: clamp(20px, 2.2vw, 26px);
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--color-text);
   }
 
   .cs__cover {
@@ -2555,11 +2299,9 @@ const categoryKey = projectCategoryKey(data.category);
     aspect-ratio: 16 / 9;
   }
 
-  .cs__cover-artifact :global(.vart),
   .cs__cover-artifact :global(.vinart),
   .cs__cover-artifact :global(.part),
   .cs__cover-artifact :global(.csart),
-  .cs__cover-artifact :global(.aart),
   .cs__cover-artifact :global(.elart) {
     position: absolute;
     inset: 0;
@@ -2570,79 +2312,6 @@ const categoryKey = projectCategoryKey(data.category);
     padding-bottom: var(--space-12);
   }
 
-  .cs__content-head {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: var(--space-6);
-  }
-
-
-  .cs__content-label {
-    font-family: var(--font-body);
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--color-text);
-  }
-
-  .cs__content-rule {
-    flex: 1;
-    height: 1px;
-    background: linear-gradient(to right, var(--color-border), transparent);
-  }
-
-  .cs__visuals {
-    padding-bottom: var(--space-16);
-  }
-
-  .cs__visuals--feature {
-    padding-bottom: var(--space-20);
-  }
-
-  /* Inline pull-quote */
-  .cs__pull {
-    display: grid;
-    grid-template-columns: 1px 1fr;
-    gap: var(--space-5);
-    align-items: start;
-    margin: var(--space-12) auto var(--space-12);
-    max-width: 720px;
-  }
-
-  @media (min-width: 768px) {
-    .cs__pull {
-      margin: var(--space-16) auto var(--space-12);
-    }
-  }
-
-  .cs__pull::before {
-    content: '';
-    width: 1px;
-    min-height: 64px;
-    background: linear-gradient(to bottom, var(--color-border-strong), transparent 80%);
-  }
-
-  .cs__pull-text {
-    font-family: var(--font-display);
-    font-size: clamp(22px, 3vw, 32px);
-    font-weight: 400;
-    letter-spacing: -0.015em;
-    line-height: 1.25;
-    color: var(--color-text);
-    margin: 0;
-    max-width: 28ch;
-  }
-
-  .cs__pull-caption {
-    grid-column: 2;
-    margin-top: var(--space-3);
-    font-family: var(--font-body);
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--color-text-subtle);
-  }
-
-  /* Numbered post sections */
   .cs__post {
     padding-block: var(--space-12) var(--space-10);
     border-top: 1px solid var(--color-border-subtle);
@@ -2667,28 +2336,6 @@ const categoryKey = projectCategoryKey(data.category);
     .cs__post-head {
       margin-bottom: var(--space-10);
     }
-  }
-
-  .cs__post-sxn {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: var(--space-4);
-  }
-
-
-  .cs__post-eyebrow {
-    font-family: var(--font-body);
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--color-text);
-  }
-
-  .cs__post-rule {
-    flex: 1;
-    height: 1px;
-    background: linear-gradient(to right, var(--color-border), transparent);
-    max-width: 200px;
   }
 
   .cs__post-title {
@@ -2795,6 +2442,39 @@ const categoryKey = projectCategoryKey(data.category);
     margin-inline: auto;
   }
 
+  .cs__ci-evidence {
+    max-width: 64ch;
+    margin: 0;
+    scroll-margin-top: calc(var(--header-h) + var(--space-5));
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-elevated);
+    color: var(--color-text);
+    line-height: 1.6;
+  }
+
+  .cs__ci-evidence figcaption {
+    margin-bottom: var(--space-4);
+    color: var(--color-text-muted);
+    font: 0.8125rem/1.5 var(--font-mono);
+  }
+
+  .cs__ci-evidence p + p {
+    margin-top: var(--space-2);
+  }
+
+  .cs__ci-evidence ul {
+    margin: var(--space-2) 0 var(--space-4);
+    padding-inline-start: 1.3em;
+    list-style: disc;
+  }
+
+  .cs__ci-evidence a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
   /* ─── CarSpotter 2026-10 narrative ───────────────────────────────────
      Everything below is scoped to the case-study body and reuses the
      existing plate vocabulary (.cs__shot, .cs__post). No new type sizes, no
@@ -2802,8 +2482,10 @@ const categoryKey = projectCategoryKey(data.category);
      that the other case studies never needed. */
 
   /* Anchor targets have to clear the fixed site header. */
-  .cs__post[id] {
-    scroll-margin-top: calc(var(--header-h) + var(--space-6));
+  .cs__post[id],
+  .cs__facts-wrap[id],
+  .cs__prose :global(h2[id]) {
+    scroll-margin-top: calc(var(--header-h) + var(--space-5));
   }
 
   /* The first section follows the jump list, so it does not open with a
@@ -3388,9 +3070,9 @@ const categoryKey = projectCategoryKey(data.category);
   }
 
   /* ── Videos ───────────────────────────────────────────────────────────────
-     Native aspect ratios, no cropping, and nothing loads until a visitor presses
-     play (preload="none" + poster). The two films sit side by side on a wide
-     screen and stack on a phone; the phone film is the taller object, so the row
+     The small posters work without a script. Full frames load near the viewport,
+     and preload="none" keeps video separate from the poster. Films sit side by
+     side on a wide screen and stack on a phone. The phone film is taller, so the row
      aligns to the top rather than stretching the wide film. */
   .cs__films {
     display: grid;
@@ -3413,9 +3095,11 @@ const categoryKey = projectCategoryKey(data.category);
     display: block;
     width: 100%;
     height: auto;
+    aspect-ratio: var(--cs-preview-ratio, 4 / 3);
     background: #101313;
   }
   .cs__film-frame--phone {
+    --cs-preview-ratio: 6 / 13;
     max-width: 320px;
     margin-inline: auto;
   }
@@ -3442,6 +3126,24 @@ const categoryKey = projectCategoryKey(data.category);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .cs__film-description {
+    margin-top: var(--space-2);
+    font-size: var(--fs-sm, 0.9375rem);
+    line-height: 1.6;
+    color: var(--color-text-muted);
+  }
+  .cs__film-description summary {
+    padding-block: 10px;
+    color: var(--color-text);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cs__film-description summary::marker {
+    color: var(--color-accent);
+  }
+  .cs__film-description p + p {
+    margin-top: var(--space-3);
   }
   .cs__post-body--aside {
     grid-column: 1 / -1;
@@ -3493,30 +3195,6 @@ const categoryKey = projectCategoryKey(data.category);
     color: var(--color-text-muted);
   }
 
-  /* The mobile action bar is fixed, so the page must end above it. Without this
-     the last caption and the footer sit under the bar on a phone. */
-  @media (max-width: 760px) {
-    /* The meta column states the status once, in sentence case. In the phone rail
-       the same string wrapped to three mono lines and read as a log entry, so the
-       rail keeps only the eyebrow and the title. */
-    .cs__rail-status {
-      display: none;
-    }
-    .cs--car-spotter {
-      padding-bottom: calc(76px + var(--safe-bottom, 0px));
-    }
-    #campaign,
-    #premise,
-    #loop,
-    #identity,
-    #results,
-    #engineering,
-    #marketing,
-    #reflection {
-      scroll-margin-top: 72px;
-    }
-  }
-
   /* ── The result, three passes ─────────────────────────────────────────────
      A vertical timeline: oldest at the top, a rule down the left, a node per
      pass. Reading order and visual order agree, which a three-across row could
@@ -3562,7 +3240,7 @@ const categoryKey = projectCategoryKey(data.category);
     background: var(--color-bg, #fff);
     border: 1.5px solid var(--color-border);
   }
-  .cs__evo-step--current::before {
+  .cs__evo-step--paired::before {
     background: var(--cs-accent, #d7ff24);
     border-color: var(--cs-accent, #d7ff24);
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--cs-accent, #d7ff24) 20%, transparent);
@@ -3576,7 +3254,7 @@ const categoryKey = projectCategoryKey(data.category);
     margin-bottom: clamp(14px, 2vw, 20px);
     border-bottom: 1px solid var(--color-border);
   }
-  .cs__evo-step--current .cs__evo-head {
+  .cs__evo-step--paired .cs__evo-head {
     border-bottom-color: var(--cs-accent, #d7ff24);
   }
   .cs__evo-era {
@@ -3585,17 +3263,6 @@ const categoryKey = projectCategoryKey(data.category);
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--color-text);
-  }
-  .cs__evo-flag {
-    display: inline-block;
-    margin-left: 8px;
-    padding: 1px 7px;
-    border-radius: 999px;
-    background: var(--cs-accent, #d7ff24);
-    color: #101313;
-    font-size: 0.625rem;
-    letter-spacing: 0.08em;
-    vertical-align: 1px;
   }
   /* The specific date, so "October 2026" is not the only precision offered. */
   .cs__evo-date {
@@ -3618,21 +3285,21 @@ const categoryKey = projectCategoryKey(data.category);
     gap: clamp(18px, 2.6vw, 36px);
     align-items: start;
   }
-  /* The current pass shows TWO devices, so it spans the body: the pair on top,
+  /* The v1.4 entry shows two devices, so the pair spans the body,
      then the reasoning and the delta table side by side underneath. Squeezing a
      phone and a tablet into the 300px artwork column made the tablet a thumbnail,
      which defeats the point of showing both. */
-  .cs__evo-step--current .cs__evo-body {
+  .cs__evo-step--paired .cs__evo-body {
     grid-template-columns: minmax(0, 1fr);
     gap: clamp(16px, 2.2vw, 24px);
   }
-  .cs__evo-step--current .cs__evo-copy {
+  .cs__evo-step--paired .cs__evo-copy {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
     gap: clamp(16px, 2.4vw, 32px);
     align-items: start;
   }
-  .cs__evo-step--current .cs__evo-note {
+  .cs__evo-step--paired .cs__evo-note {
     margin-bottom: 0;
   }
 
@@ -3764,7 +3431,7 @@ const categoryKey = projectCategoryKey(data.category);
 
   @media (max-width: 900px) {
     .cs__evo-body,
-    .cs__evo-step--current .cs__evo-body {
+    .cs__evo-step--paired .cs__evo-body {
       grid-template-columns: minmax(0, 1fr);
     }
     .cs__evo-figure--card {
@@ -3774,7 +3441,7 @@ const categoryKey = projectCategoryKey(data.category);
       object-fit: contain;
       object-position: left center;
     }
-    .cs__evo-step--current .cs__evo-copy {
+    .cs__evo-step--paired .cs__evo-copy {
       grid-template-columns: minmax(0, 1fr);
     }
     .cs__evo-pair {
@@ -3791,8 +3458,7 @@ const categoryKey = projectCategoryKey(data.category);
     .cs__evo-deltas li {
       grid-template-columns: 74px minmax(0, 1fr);
     }
-    /* The era, the date, the current flag and the step number cannot share one
-       266px row: stack the date beneath and let the number hold the top right. */
+    /* Keep the date on its own line in the narrow timeline. */
     .cs__evo-head {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;

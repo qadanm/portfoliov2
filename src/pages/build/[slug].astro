@@ -1,0 +1,19 @@
+---
+import ForwardPage from '@/components/layout/ForwardPage.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('build', ({ data, slug }) => !data.draft && slug !== 'chatobd2');
+  return [
+    ...projects.map(({ slug, data }) => ({
+      params: { slug },
+      props: { destination: `/work/${slug}/`, label: data.title, retired: false },
+    })),
+    { params: { slug: 'chatobd2' }, props: { destination: '/work/', label: 'selected work', retired: true } },
+  ];
+}
+
+const { destination, label, retired } = Astro.props;
+---
+
+<ForwardPage {destination} {label} {retired} />

@@ -1,0 +1,92 @@
+---
+title: PermitPath
+short: California Class C permit practice for iPhone and iPad, with source-linked explanations and offline study.
+headline: California permit practice for iPhone and iPad.
+summary: Start with ten questions for the Class C knowledge test. Each explanation links to the handbook, and study works offline.
+cardDescription: Practice for California’s Class C knowledge test offline. See the rule and a handbook link after each answer.
+category: Independent product
+keyFocus:
+  - Source-linked explanations
+  - Offline study
+  - Content review
+role: Product designer and developer
+roleShort: Product design and iOS engineering
+period: '2026'
+status: Live on the App Store
+appStoreUrl: https://apps.apple.com/us/app/permitpath-permit-test-prep/id6832799332
+siteUrl: https://qadanm.github.io/permitpath-legal/support.html
+siteLabel: PermitPath support
+scope: iPhone and iPad app, question bank, and editorial review tools
+facts:
+  - label: Coverage
+    value: California Class C · English
+  - label: Free practice
+    value: 90 questions and one mock exam a day
+  - label: Study history
+    value: Stored on device
+  - label: Full Access
+    value: Optional one-time purchase
+stack:
+  - SwiftUI
+  - Swift
+  - SQLite
+  - StoreKit 2
+placeholder:
+  from: '#172A22'
+  to: '#4A6022'
+  label: PermitPath
+  sublabel: California Class C permit practice
+  labelTone: light
+featured: true
+order: 0.5
+coverImage: /images/permit-path/poster-wide.webp
+coverAlt: California permit practice poster for PermitPath, beside published screenshots of the question and missed-answer review.
+coverCaption: Practice and answer review in PermitPath.
+coverWidth: 1600
+coverHeight: 1000
+coverMobileImage: /images/permit-path/poster-mobile.webp
+coverMobileWidth: 960
+coverMobileHeight: 720
+seoTitle: PermitPath Case Study · California Permit Test Prep
+seoDescription: How Moe Qadan designed and built PermitPath, an offline California Class C permit study app with illustrated questions and source-linked explanations.
+ogImage: /og/permit-path.jpg
+ogAlt: PermitPath case study artwork, featuring an answer explanation from the iPhone app.
+---
+
+import EvidenceFigure from '@/components/ui/EvidenceFigure.astro';
+import PermitPathScreens from '@/components/work/PermitPathScreens.astro';
+
+## One test, in short sessions
+
+PermitPath prepares people for California’s Class C knowledge test. I started with one state and one test so I could review the questions against the same handbook.
+
+The home screen starts a mixed ten-question session in one tap. Free practice includes 90 questions, 10- and 15-question sets, topic practice, and one mock exam a day. Learners can review misses or save a question and come back to it. The optional one-time Full Access purchase opens the full reviewed bank, longer practice sets, unlimited mocks, and additional review modes.
+
+## Show the scene, then explain it
+
+A question shows a yellow left arrow at an intersection and asks what it means for a driver already waiting to turn. After answering, the learner sees the rule and a link to the handbook section on traffic signals.
+
+<PermitPathScreens />
+
+Each road scene has an accessibility description of what the learner can see before answering. On a compact iPhone, the first 300-point image pushed the choices below the fold. I limited the image height to leave room for the answers, especially at larger text sizes.
+
+<EvidenceFigure
+  class="not-prose my-8 max-w-[248px]"
+  src="/images/permit-path/yellow-arrow.webp"
+  alt="Traffic signal showing an illuminated yellow left-turn arrow."
+  width={248}
+  height={235}
+  caption="The illustration used in the yellow-arrow practice question."
+/>
+
+## Treat the question bank as part of the build
+
+I built a local Review Center that puts the prompt, answer choices, explanation, source, and image in one place. A question that reads well on its own can still be wrong for the accompanying illustration or cite the wrong part of the handbook. Seeing those together makes that kind of error easier to catch.
+
+The release checks tie owner approval to the exact packaged content hash and audit the app bundle for development material. I could use demonstration questions to exercise the interface while keeping the App Store build on the reviewed bank.
+
+## Keep study on the device
+
+The SwiftUI interface sits on top of a Swift package that handles question selection and persistence. The bank is bundled with the app, and SQLite keeps the session order, answers, bookmarks, and history on the device. Closing the app between questions brings the learner back to the same session. StoreKit 2 handles the optional purchase separately from practice and progress.
+
+PermitPath is an independent study app. The [California Driver’s Handbook](https://www.dmv.ca.gov/portal/handbook/california-driver-handbook/) is the official reference.

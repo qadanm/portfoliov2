@@ -1,0 +1,108 @@
+---
+title: OBD Reader
+short: Read-only vehicle scans and live readings for iPhone and iPad. In development.
+headline: See which checks the car answered.
+summary: I’m building a SwiftUI app that reads standard emissions data offline through a compatible Bluetooth Low Energy OBD-II adapter.
+cardDescription: Read trouble codes and live readings from a compatible Bluetooth Low Energy OBD-II adapter.
+secondaryCopy:
+  about: I’m designing and building a read-only OBD-II app for iPhone and iPad. It keeps track of which checks answered so a partial scan stays visible in the report.
+  related: A read-only iPhone and iPad app that shows which OBD-II checks answered. In development.
+category: Independent product
+keyFocus:
+  - Scan coverage
+  - Signal sources and timing
+  - Offline reports
+role: Product designer and developer
+roleShort: Product design and iOS engineering
+period: '2026'
+status: In development
+inProgress: true
+order: 3
+scope: iPhone and iPad interface, Bluetooth session, and diagnostic reports
+facts:
+  - label: Connection
+    value: Compatible Bluetooth Low Energy OBD-II adapter
+  - label: Protocol in this build
+    value: ISO 15765-4 CAN
+  - label: Diagnostic scope
+    value: Standard emissions data · read-only
+stack:
+  - SwiftUI
+  - Core Bluetooth
+  - Elmulator test scenarios
+placeholder:
+  from: '#172427'
+  to: '#384D4F'
+  label: OBD Reader
+  sublabel: Read-only OBD-II diagnostics
+  labelTone: light
+coverImage: /images/obd-reader/poster-wide.webp
+coverAlt: OBD Reader artwork beside an iPhone simulator capture of a partial scan with synthetic test data.
+coverCaption: OBD Reader in development. Simulator capture with synthetic test data.
+coverWidth: 1600
+coverHeight: 1000
+coverMobileImage: /images/obd-reader/poster-mobile.webp
+coverMobileWidth: 960
+coverMobileHeight: 720
+seoDescription: How Moe Qadan is designing OBD Reader, a read-only OBD-II app for iPhone and iPad that shows which checks answered.
+ogImage: /og/obd-reader.jpg
+ogAlt: OBD Reader, in development, with an iPhone simulator capture labeled synthetic test data.
+---
+
+import EvidenceFigure from '@/components/ui/EvidenceFigure.astro';
+import CaseStudyContentsReturn from '@/components/work/CaseStudyContentsReturn.astro';
+
+## Scan coverage
+
+An adapter can connect before the car replies. Even after the scan runs, some requests may still be unanswered. I designed the report to keep the codes it received and show which checks still lack a reply.
+
+<EvidenceFigure
+  class="not-prose my-8 mx-auto max-w-[370px]"
+  src="/images/obd-reader/scan-iphone.webp"
+  srcset="/images/obd-reader/scan-iphone-560.webp 560w, /images/obd-reader/scan-iphone.webp 1120w"
+  sizes="(min-width: 420px) 370px, calc(100vw - 48px)"
+  alt="The app lists a stored P0420 from control unit 0x7E8 and no response to the pending-code check for 0x7EA."
+  width={1120}
+  height={1630}
+  caption="Simulator capture · synthetic data. One control unit returned a stored P0420. A separate pending-code check went unanswered."
+/>
+
+<CaseStudyContentsReturn />
+
+## Live readings
+
+Two control units can report different values for the same signal. I display each reading with its source and the time it arrived. The chart follows the selected source, and a missing sample leaves a gap.
+
+<EvidenceFigure
+  class="not-prose my-8 mx-auto max-w-[370px]"
+  src="/images/obd-reader/live-iphone.webp"
+  srcset="/images/obd-reader/live-iphone-560.webp 560w, /images/obd-reader/live-iphone.webp 1120w"
+  sizes="(min-width: 420px) 370px, calc(100vw - 48px)"
+  alt="Engine speed readings of 812 and 950 rpm from two control units, with their receipt times and the second source selected in the chart."
+  width={1120}
+  height={1630}
+  caption="Simulator capture · synthetic data. The two engine-speed readings retain their source and receipt time. The chart follows the selected control unit."
+/>
+
+<CaseStudyContentsReturn />
+
+## iPad report
+
+The landscape layout keeps navigation beside the diagnostic report. The summary puts code coverage, emissions readiness when available, and the time of the scan above the individual results. Saved reports can be reopened on the device.
+
+<EvidenceFigure
+  class="not-prose my-8"
+  src="/images/obd-reader/scan-ipad.webp"
+  srcset="/images/obd-reader/scan-ipad-900.webp 900w, /images/obd-reader/scan-ipad.webp 1800w"
+  sizes="(min-width: 950px) 720px, calc(100vw - 48px)"
+  alt="A landscape iPad report showing five of six code checks answered, all six sections finished, and incomplete readiness monitors on one control unit."
+  width={1800}
+  height={1350}
+  caption="Simulator capture · synthetic data. All six scan sections finished. Five of six code checks answered, and one control unit showed incomplete readiness monitors."
+/>
+
+<CaseStudyContentsReturn />
+
+## Testing partial replies
+
+I use [Elmulator](/work/elmulator/) to replay a known set of replies against the app. In the partial-scan scenario, the test leaves out one reply and checks that the app preserves the reported code alongside the unanswered check. I used these simulator runs to review how that distinction reads on iPhone and iPad.

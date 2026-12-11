@@ -107,14 +107,6 @@ gen_card "${OUT_PUBLIC}/og.jpg" \
   "Selected work · case studies" \
   "Los Angeles · 2026"
 
-gen_card "${OUT_DIR}/chatobd2.jpg" \
-  "ChatOBD2." \
-  "AI-native automotive diagnostics product, designed and engineered solo." \
-  "FLAGSHIP" \
-  "F59E0B" \
-  "Case study" \
-  "qadan.co · 2026"
-
 gen_card "${OUT_DIR}/magtek-platform.jpg" \
   "MagTek Platform." \
   "UX and frontend systems across a multi-site enterprise platform." \

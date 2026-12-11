@@ -11,13 +11,13 @@ period: '2026'
 status: Open source · live on PyPI, Swift Package Index & the GitHub Marketplace
 scope: Swift + Python packages, two CLIs, a GitHub Action, a conformance suite
 engagement: independent
-siteUrl: https://github.com/qadanm/elmulator
+repoUrl: https://github.com/qadanm/elmulator
 facts:
   - label: Distribution channels
     value: '3'
   - label: Servers kept byte-identical
     value: '2'
-  - label: Third-party runtime deps
+  - label: Python runtime dependencies
     value: '0'
   - label: Example scenarios, each a fixture
     value: '7'
@@ -38,34 +38,32 @@ placeholder:
 featured: false
 order: 2.5
 roleShort: Creator & sole author
-coverCaption: elmulator · scripted ELM327 test run with no hardware attached.
+coverCaption: elmulator · a scripted ELM327 adapter for Bluetooth tests in CI.
 
 ogImage: /brand-system/open_graph/elmulator_light.png
-ogAlt: elmulator / Moe Qadan
+ogAlt: 'elmulator, a scripted ELM327 adapter for Bluetooth testing. Case study by Moe Qadan.'
 ---
 
 ## The Bluetooth path has no CI
 
-Most OBD2 apps reach the car through a Bluetooth adapter, and that link is the single hardest thing to test. The iOS Simulator has no Bluetooth at all. There is no supported way to mock `CBPeripheral`. So the Bluetooth path, the part most likely to break in a stranger's driveway, is usually the part that never gets a test.
-
-The usual workaround is a phone, a real adapter, and a car in the parking lot. That cannot run in CI or on every commit.
+My OBD2 app talks to the car through a Bluetooth adapter. The iOS Simulator has no Bluetooth radio, and CoreBluetooth provides no supported way to mock `CBPeripheral` directly. I could test with a phone, an adapter, and a car in the parking lot. I wanted those checks to run on every commit.
 
 ## A scriptable adapter
 
-elmulator is a fake ELM327 you can script. It started as the test harness inside my own OBD2 app and came out as a standalone, MIT-licensed tool so the Bluetooth code can run on an ordinary CI runner instead of a car.
+elmulator is a scriptable ELM327 adapter. I extracted it from my app’s test harness and released it under the MIT license so other iOS developers could run the same Bluetooth checks on a CI runner.
 
 One JSON scenario describes a synthetic conversation: what the adapter replies, how it chunks the reply across BLE notifications, how long it waits, and when it stalls, drops the connection, or sends back garbage. The same scenario can drive a fast in-process unit test, your real CoreBluetooth code through a mock peripheral, an on-device BLE peripheral, or a plain TCP socket for any language.
 
 ## Three decisions that made it portable
 
-**Two implementations, held byte-for-byte identical.** There is a Swift server and a pure-standard-library Python server, and a conformance suite runs the same scenarios through both and diffs the bytes. Neither is allowed to drift from the other. That test keeps the two implementations in sync, so a scenario means the same thing in either runtime.
+There’s a Swift server and a Python server built on the standard library. The conformance suite runs each scenario through both and compares their replies byte for byte.
 
-**A small protocol boundary.** The connection logic sits behind a `CentralStack` protocol that the real CoreBluetooth central and the fake one both implement. Tests swap one for the other and run the whole power-on, scan, connect, discover, subscribe, ready flow with no radio. The state machine is a plain value type, so it is easy to drive and assert on.
+The connection logic uses a `CentralStack` protocol shared by the CoreBluetooth central and the test double. Swapping in the double lets a test run the connection from power-on through subscription without a radio. The state machine is a value type, so a test can also check transitions directly.
 
-**Scenarios are fixtures.** Each scenario also records the scan result it should produce, so the file that fakes the adapter is the same file that guards against regressions. Add a scenario, and you have both a new test case and a new piece of documentation.
+Each scenario also records the expected scan result. The same file documents the adapter’s behavior and serves as a regression test.
 
 ## Published and tested
 
-elmulator is distributed the way a dependency should be: `pip install elmulator`, a Swift package on the Swift Package Index, and a one-line GitHub Action on the Marketplace. Releases publish themselves through OIDC trusted publishing, CI gates every change on the conformance suite, and there are zero third-party runtime dependencies to carry.
+Install with `pip install elmulator`, add the package through the Swift Package Index, or use the GitHub Action from the Marketplace. The conformance suite runs on every change, and releases use OIDC trusted publishing.
 
-It is the open-source counterpart to the car apps: the same domain, packaged for anyone building an iOS OBD2 app.
+The Python package has no third-party runtime dependencies. The Swift scenario and TCP targets do not link Nordic’s CoreBluetooth-Mock. The optional `ElmulatorCoreBluetoothMock` bridge links it so an app can exercise its CoreBluetooth code in tests. [Swift package manifest](https://github.com/qadanm/elmulator/blob/v0.3.3/Package.swift)

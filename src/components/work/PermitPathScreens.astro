@@ -1,0 +1,53 @@
+---
+// Existing App Store artwork from PermitPath (id6832799332).
+const panels = [
+  {
+    image: 'store-practice.webp',
+    alt: 'App Store poster reading “Start with 10 questions” above the practice screen with a yellow-arrow question.',
+    label: 'Practice',
+    caption: 'The yellow-arrow scenario and its answer choices.',
+  },
+  {
+    image: 'store-explanation.webp',
+    alt: 'App Store poster reading “Know the rule. Read the source” above the missed-question review with an explanation and handbook link.',
+    label: 'Answer review',
+    caption: 'The explanation and the linked section of the handbook.',
+  },
+];
+---
+
+<div class="permit-screens not-prose">
+  {panels.map(({ image, alt, label, caption }) => (
+    <figure class="q-evidence">
+      <a class="permit-screens__image q-evidence__media" href={`/images/permit-path/${image}`} target="_blank" rel="noopener" aria-label={`Open ${label.toLowerCase()} poster at full size (opens in a new tab)`}>
+        <img src={`/images/permit-path/${image}`} alt={alt} width="580" height="1261" loading="lazy" decoding="async" />
+      </a>
+      <figcaption><span><strong>{label}.</strong> {caption}</span></figcaption>
+    </figure>
+  ))}
+</div>
+
+<style>
+  .permit-screens {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    margin-block: var(--space-8);
+    max-width: 340px;
+  }
+
+  .permit-screens__image {
+    display: block;
+  }
+
+  .permit-screens__image:hover {
+    border-color: var(--color-text-muted);
+  }
+
+  @media (min-width: 640px) {
+    .permit-screens {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-width: 640px;
+    }
+  }
+</style>

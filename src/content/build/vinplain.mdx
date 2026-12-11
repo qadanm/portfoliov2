@@ -34,8 +34,6 @@ stack:
   - npm
   - GitHub Actions
   - Expo
-coverImage: /images/vinplain/poster.webp
-coverAlt: 'vinplain poster: the 17-character VIN 1HGCM82633A004352 with the check digit in red, and the decoded 2003 Honda Accord record below it.'
 ogImage: /brand-system/open_graph/vinplain_light.png
 ogAlt: vinplain / Moe Qadan
 placeholder:
@@ -48,7 +46,11 @@ placeholder:
 featured: false
 order: 2.6
 roleShort: Creator & sole author
-coverCaption: vinplain · package surface and a decoded VIN record.
+coverImage: /images/vinplain/site-hero.webp
+coverAlt: The vinplain website shows the package install command and an example decoded VIN record.
+coverCaption: The published vinplain documentation and its example VIN record.
+coverWidth: 1440
+coverHeight: 900
 
 ---
 
@@ -56,7 +58,7 @@ coverCaption: vinplain · package surface and a decoded VIN record.
 
 A VIN is a 17-character public identifier. The data behind it is spread across three federal services: vPIC decodes the vehicle, NHTSA publishes recalls, complaints, investigations and crash ratings, and the Department of Energy publishes fuel economy. Each has its own response shape and its own way of failing.
 
-Most packages stop at year, make and model. The paid APIs go further, but they add a vendor account and a per-lookup fee. I wanted the public record itself, in one typed call.
+I built vinplain to return the public record in one typed call without a vendor account or a per-lookup fee.
 
 ## What it does
 
@@ -78,26 +80,18 @@ npx vinplain 1HGCM82633A004352
 
 ## The decision that shaped it
 
-The important part is not the happy path. It is what happens when a source is down.
+`null` means the request failed. `[]` means the source answered and there is nothing on file. A status for each section lets a UI say “couldn’t check for recalls” when the lookup fails.
 
-`null` means the request failed. `[]` means the source answered and there is nothing on file. A failed recall check must not render as a clean record. The summary carries the same distinction in a per-section status, so a UI can say "couldn’t check" without pretending it checked.
-
-That decision shaped the types, the tests, and the documentation. The deterministic suite mocks response shapes confirmed against the live services. Four opt-in tests call the real APIs. There are no runtime dependencies.
+The test suite reproduces response formats from the live services. Four opt-in tests call the APIs directly. There are no runtime dependencies.
 
 ## The extraction
 
-vinplain started as the research layer inside VINly. The product code stays private; the reusable part came out as a separate MIT package.
-
-The extraction excludes the listings, the record-pulse scoring, the peer comparisons, and the UI. What remains is the part that talks to public data: VIN validation and the ISO 3779 check digit, vPIC decode, NHTSA records, EPA economy, a cache seam, and configurable timeouts.
+vinplain started as the research layer in VINly. I released the reusable code under MIT: VIN and ISO 3779 check-digit validation, vPIC decoding, NHTSA records, and EPA fuel economy. It also supports configurable timeouts and a cache. Listings, comparisons, and scoring stay in VINly.
 
 ## The API
 
 The package is on npm as `vinplain`, with a CLI, an API reference, a failure model, and source notes. There is an iOS companion, `expo-vin-ocr`, that reads a VIN from a photo with Apple Vision and hands the text to the same validation layer. The photo stays on the phone.
 
-The website is a one-page product record. It answers three questions: what it does, how to install it, and what it will not do.
-
 ## What this work taught me
 
-Public data is messy. The recall endpoint returns the same 400 for a valid car with no campaigns and for a model name it does not recognise. A client that treats both as "no recalls" is wrong in a way that matters. Most of the work was mapping the failure modes and putting them in the types.
-
-The package is more useful because it does not try to be a history report, an offline decoder, or a hosted API. It reads the public record and stops.
+The recall endpoint returns the same HTTP 400 for a valid car with no campaigns and for a model name it doesn’t recognize. That looked like one case in the API until I had to decide what a buyer should see on screen. I spent much of the project working through those responses and representing failed checks explicitly in the returned types.

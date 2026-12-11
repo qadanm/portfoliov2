@@ -9,23 +9,18 @@ export default defineConfig({
     tailwind({ applyBaseStyles: false }),
     mdx(),
     sitemap({
-      // /build/* and /design are 301 redirects to the new canonical URLs;
-      // keep the canonical paths in the sitemap and let crawlers discover
-      // redirects via the live site.
-      filter: (page) => !page.includes('/build') && !page.includes('/design'),
+      // GitHub Pages serves these forwarding pages as HTML. List the destinations only.
+      filter: (page) => {
+        const path = new URL(page).pathname.replace(/\/$/, '');
+        return !path.startsWith('/build/') && !['/build', '/design', '/work/chatobd2'].includes(path);
+      },
       changefreq: 'monthly',
       priority: 0.8,
-      lastmod: new Date(),
     }),
   ],
-  redirects: {
-    '/build': '/work',
-    '/build/[slug]': '/work/[slug]',
-    '/design': '/approach',
-  },
   markdown: {
     shikiConfig: {
-      theme: 'github-dark',
+      theme: 'github-dark-high-contrast',
       wrap: true,
     },
   },

@@ -6,7 +6,8 @@ interface Props {
 
 const { variant = 'full', formId = 'contact-form' } = Astro.props;
 
-const accessKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+const accessKey = (import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '').trim();
+const messageHint = `${formId}-message-hint`;
 
 const projectTypes = [
   'Project question',
@@ -16,207 +17,221 @@ const projectTypes = [
 ];
 ---
 
-<form
-  class:list={['cf', `cf--${variant}`]}
-  id={formId}
-  data-contact-form
-  data-access-key={accessKey}
-  novalidate
->
-  <input type="hidden" name="access_key" value={accessKey} />
-  <input type="hidden" name="from_name" value="Moe, Portfolio" />
-  <input type="hidden" name="subject" value="New message from portfolio" />
-  <input type="checkbox" name="botcheck" class="cf__honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" />
+<div data-cf-root>
+  <p class="cf__fallback" data-cf-fallback>
+    Email <a href="mailto:moe@qadan.co">moe@qadan.co</a> to send a message.
+  </p>
 
-  {variant === 'full' ? (
-    <>
-      <div class="cf__row cf__row--two">
-        <label class="cf__field">
-          <span class="cf__label">Your name</span>
-          <input type="text" name="name" required autocomplete="name" placeholder="Jane Doe" />
-        </label>
-        <label class="cf__field">
-          <span class="cf__label">Email</span>
-          <input type="email" name="email" required autocomplete="email" placeholder="you@company.com" />
-        </label>
+  <template data-cf-form-template>
+    <form
+      class:list={['cf', `cf--${variant}`]}
+      id={formId}
+      data-contact-form
+      data-access-key={accessKey}
+      method="post"
+      novalidate
+    >
+      <input type="hidden" name="access_key" value={accessKey} />
+      <input type="hidden" name="from_name" value="Moe, Portfolio" />
+      <input type="hidden" name="subject" value="New message from portfolio" />
+      <input type="checkbox" name="botcheck" class="cf__honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+      {variant === 'full' ? (
+        <>
+          <div class="cf__row cf__row--two">
+            <label class="cf__field">
+              <span class="cf__label">Your name</span>
+              <input type="text" name="name" required autocomplete="name" />
+            </label>
+            <label class="cf__field">
+              <span class="cf__label">Email address</span>
+              <input type="email" name="email" required autocomplete="email" />
+            </label>
+          </div>
+
+          <label class="cf__field">
+            <span class="cf__label">Topic <span class="cf__hint">(optional)</span></span>
+            <div class="cf__select-wrap">
+              <select name="project_type" class="cf__select">
+                <option value="">Select a topic</option>
+                {projectTypes.map(type => (
+                  <option value={type}>{type}</option>
+                ))}
+              </select>
+              <svg class="cf__select-arrow" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M3 5l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </label>
+        </>
+      ) : (
+        <>
+          <label class="cf__field cf__field--inline">
+            <span class="cf__label">Email address</span>
+            <input type="email" name="email" required autocomplete="email" />
+          </label>
+        </>
+      )}
+
+      <div class="cf__field">
+        <label class="cf__label" for={`${formId}-message`}>Message</label>
+        <textarea id={`${formId}-message`} name="message" required rows={variant === 'full' ? 5 : 3} minlength="10" aria-describedby={messageHint}></textarea>
+        <span class="cf__hint" id={messageHint}>At least 10 characters</span>
       </div>
 
-      <label class="cf__field">
-        <span class="cf__label">Topic</span>
-        <div class="cf__select-wrap">
-          <select name="project_type" class="cf__select">
-            <option value="">Choose one (optional)</option>
-            {projectTypes.map(type => (
-              <option value={type}>{type}</option>
-            ))}
-          </select>
-          <svg class="cf__select-arrow" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-            <path d="M3 5l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <div class="cf__footer">
+        <button type="submit" class="cf__submit" data-cf-submit>
+          <span class="cf__submit-label">Send message</span>
+          <svg class="cf__submit-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-        </div>
-      </label>
+          <span class="cf__submit-spinner" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+              <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" stroke-dasharray="14 30" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </button>
+      </div>
 
-      <label class="cf__field">
-        <span class="cf__label">Message</span>
-        <textarea name="message" required rows="5" minlength="10" placeholder="A few sentences. What you're working on, what you'd like to discuss, anything that helps me reply well."></textarea>
-      </label>
-    </>
-  ) : (
-    <>
-      <label class="cf__field cf__field--inline">
-        <span class="cf__label">Email</span>
-        <input type="email" name="email" required autocomplete="email" placeholder="you@company.com" />
-      </label>
-      <label class="cf__field">
-        <span class="cf__label">Quick note</span>
-        <textarea name="message" required rows="3" minlength="10" placeholder="What are you building? A few words is plenty."></textarea>
-      </label>
-    </>
-  )}
+      <div class="cf__status" data-cf-status aria-live="polite" aria-atomic="true"></div>
+    </form>
+  </template>
 
-  <noscript>
-    <p class="cf__noscript">
-      This form needs JavaScript. Email
-      <a href="mailto:moe@qadan.co">moe@qadan.co</a> instead.
-    </p>
-  </noscript>
-
-  <div class="cf__footer">
-    <button type="submit" class="cf__submit" data-cf-submit>
-      <span class="cf__submit-label">Send message</span>
-      <svg class="cf__submit-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <template data-cf-success>
+    <div class="cf__done" role="status" aria-live="polite" tabindex="-1">
+      <svg class="cf__done-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M8 12.5l3 3 5-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-      <span class="cf__submit-spinner" aria-hidden="true">
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-          <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5" stroke-dasharray="14 30" stroke-linecap="round"/>
-        </svg>
-      </span>
-    </button>
-    <p class="cf__hint">No tracking. Email works too.</p>
-  </div>
-
-  <div class="cf__status" data-cf-status role="status" aria-live="polite" aria-atomic="true"></div>
-</form>
-
-<template data-cf-success>
-  <div class="cf__done" role="status" aria-live="polite" tabindex="-1">
-    <svg class="cf__done-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/>
-      <path d="M8 12.5l3 3 5-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-    <h3 class="cf__done-title">Message sent.</h3>
-    <p class="cf__done-text">Thanks for reaching out.</p>
-  </div>
-</template>
+      <h3 class="cf__done-title">Message sent</h3>
+    </div>
+  </template>
+</div>
 
 <script>
+  const submissionDeadlineMs = 10_000;
+
   interface Web3FormsResponse {
     success: boolean;
-    message?: string;
+  }
+
+  async function sendMessage(formData: FormData) {
+    const controller = new AbortController();
+    let timeout: number | undefined;
+    const deadline = new Promise<never>((_, reject) => {
+      timeout = window.setTimeout(() => {
+        const error = new DOMException('The contact request timed out', 'TimeoutError');
+        reject(error);
+        controller.abort(error);
+      }, submissionDeadlineMs);
+    });
+
+    try {
+      const response = fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(Object.fromEntries(formData)),
+        signal: controller.signal,
+      }).then(async response => {
+        const data: Web3FormsResponse = await response.json();
+        return response.ok && data.success;
+      });
+      return await Promise.race([response, deadline]);
+    } finally {
+      window.clearTimeout(timeout);
+    }
+  }
+
+  function mountContactForm(root: HTMLElement) {
+    if (root.dataset.cfReady === 'true') return;
+
+    const formTemplate = root.querySelector<HTMLTemplateElement>('[data-cf-form-template]');
+    const successTemplate = root.querySelector<HTMLTemplateElement>('[data-cf-success]');
+    const fallback = root.querySelector<HTMLElement>('[data-cf-fallback]');
+    if (!formTemplate || !successTemplate || !fallback) return;
+
+    const fragment = document.importNode(formTemplate.content, true);
+    const form = fragment.querySelector<HTMLFormElement>('[data-contact-form]');
+    const accessKey = form?.dataset.accessKey;
+    if (!form || !accessKey || accessKey === 'your-web3forms-access-key-here') return;
+
+    const submitButton = form.querySelector<HTMLButtonElement>('[data-cf-submit]');
+    const submitLabel = form.querySelector<HTMLElement>('.cf__submit-label');
+    const status = form.querySelector<HTMLElement>('[data-cf-status]');
+    if (!submitButton || !submitLabel || !status) return;
+
+    const originalLabel = submitLabel.textContent;
+    const formId = form.id || 'unknown-form';
+    const statusText = document.createTextNode('');
+    const emailLink = document.createElement('a');
+    emailLink.href = 'mailto:moe@qadan.co';
+    emailLink.textContent = 'Email me instead';
+
+    function emit(event: 'form_submit_attempt' | 'form_submit_success' | 'form_submit_error', reason?: 'api_error' | 'network' | 'timeout') {
+      if (typeof window.plausible === 'function') {
+        window.plausible(event, { props: { form: formId, ...(reason ? { reason } : {}) } });
+      }
+    }
+
+    function showStatus(message: string, isError = false) {
+      status.classList.toggle('cf__status--error', isError);
+      statusText.data = `${message} `;
+      if (!status.contains(statusText)) status.append(statusText, emailLink);
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (submitButton.disabled || !form.reportValidity()) return;
+
+      const formData = new FormData(form);
+      if (formData.has('botcheck')) return;
+
+      form.classList.add('cf--submitting');
+      submitLabel.textContent = 'Sending…';
+      submitButton.disabled = true;
+      submitButton.setAttribute('aria-busy', 'true');
+      showStatus('Waiting for confirmation.');
+      emit('form_submit_attempt');
+
+      try {
+        const success = await sendMessage(formData);
+        if (!form.isConnected) return;
+        if (success) {
+          emit('form_submit_success');
+
+          const completed = document.importNode(successTemplate.content, true);
+          const confirmation = completed.querySelector<HTMLElement>('[role="status"]');
+          form.replaceWith(completed);
+          confirmation?.focus();
+        } else {
+          emit('form_submit_error', 'api_error');
+          showStatus('Your message could not be sent. You can try again.', true);
+        }
+      } catch (error) {
+        if (!form.isConnected) return;
+        const timedOut = error instanceof DOMException && error.name === 'TimeoutError';
+        emit('form_submit_error', timedOut ? 'timeout' : 'network');
+        showStatus(timedOut
+          ? 'I couldn’t confirm your message was sent. You can try again.'
+          : 'Your message could not be sent. You can try again.', true);
+      } finally {
+        form.classList.remove('cf--submitting');
+        submitLabel.textContent = originalLabel;
+        submitButton.disabled = false;
+        submitButton.removeAttribute('aria-busy');
+      }
+    });
+
+    formTemplate.before(fragment);
+    root.dataset.cfReady = 'true';
+    fallback.hidden = true;
   }
 
   function initContactForms() {
-    const forms = document.querySelectorAll<HTMLFormElement>('[data-contact-form]');
-
-    forms.forEach(form => {
-      if (form.dataset.cfBound === 'true') return;
-      form.dataset.cfBound = 'true';
-
-      const submitBtn = form.querySelector<HTMLButtonElement>('[data-cf-submit]');
-      const statusEl = form.querySelector<HTMLDivElement>('[data-cf-status]');
-      const successTpl = form.parentElement?.querySelector<HTMLTemplateElement>('[data-cf-success]')
-        ?? document.querySelector<HTMLTemplateElement>('[data-cf-success]');
-      const formId = form.id || 'unknown-form';
-
-      function emit(event: 'form_submit_attempt' | 'form_submit_success' | 'form_submit_error', extra?: Record<string, string>) {
-        if (typeof window.plausible === 'function') {
-          window.plausible(event, { props: { form: formId, ...(extra ?? {}) } });
-        }
-      }
-
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (!form.reportValidity()) return;
-
-        const accessKey = form.dataset.accessKey || '';
-        if (!accessKey || accessKey === 'your-web3forms-access-key-here') {
-          if (statusEl) {
-            statusEl.classList.add('cf__status--error');
-            statusEl.textContent = 'Form not configured yet. Set PUBLIC_WEB3FORMS_KEY in your environment.';
-          }
-          emit('form_submit_error', { reason: 'no_access_key' });
-          return;
-        }
-
-        const formData = new FormData(form);
-        const json = Object.fromEntries(formData.entries());
-
-        if (json.botcheck) return;
-
-        form.classList.add('cf--submitting');
-        const submitLabel = submitBtn?.querySelector<HTMLElement>('.cf__submit-label');
-        const originalLabel = submitLabel?.textContent ?? '';
-        if (submitLabel) submitLabel.textContent = 'Sending…';
-        if (submitBtn) {
-          submitBtn.disabled = true;
-          submitBtn.setAttribute('aria-busy', 'true');
-        }
-        if (statusEl) {
-          statusEl.classList.remove('cf__status--error');
-          statusEl.setAttribute('role', 'status');
-          statusEl.textContent = '';
-        }
-        emit('form_submit_attempt');
-
-        try {
-          const res = await fetch('https://api.web3forms.com/submit', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Accept: 'application/json',
-            },
-            body: JSON.stringify(json),
-          });
-
-          const data: Web3FormsResponse = await res.json();
-
-          if (data.success) {
-            emit('form_submit_success');
-            if (successTpl) {
-              const cloned = successTpl.content.cloneNode(true);
-              const successNode = (cloned as DocumentFragment).firstElementChild as HTMLElement | null;
-              form.replaceWith(cloned as Node);
-              successNode?.focus();
-            } else {
-              form.reset();
-              if (statusEl) statusEl.textContent = 'Message sent.';
-            }
-          } else {
-            emit('form_submit_error', { reason: 'api_error' });
-            if (statusEl) {
-              statusEl.classList.add('cf__status--error');
-              statusEl.setAttribute('role', 'alert');
-              statusEl.textContent = data.message || 'Something went wrong. Try email instead?';
-            }
-          }
-        } catch {
-          emit('form_submit_error', { reason: 'network' });
-          if (statusEl) {
-            statusEl.classList.add('cf__status--error');
-            statusEl.setAttribute('role', 'alert');
-            statusEl.textContent = 'Network issue. Try email instead?';
-          }
-        } finally {
-          form.classList.remove('cf--submitting');
-          if (submitLabel) submitLabel.textContent = originalLabel;
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.removeAttribute('aria-busy');
-          }
-        }
-      });
-    });
+    document.querySelectorAll<HTMLElement>('[data-cf-root]').forEach(mountContactForm);
   }
 
   initContactForms();
@@ -225,11 +240,14 @@ const projectTypes = [
 
 <style>
   .cf {
+    --cf-error: #991B1B;
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
     max-width: 100%;
   }
+
+  :global([data-theme="dark"]) .cf { --cf-error: #FCA5A5; }
 
   .cf__honeypot {
     position: absolute;
@@ -246,7 +264,7 @@ const projectTypes = [
     gap: var(--space-4);
   }
 
-  @media (min-width: 600px) {
+  @media (min-width: 540px) {
     .cf__row--two {
       grid-template-columns: 1fr 1fr;
     }
@@ -260,9 +278,9 @@ const projectTypes = [
 
   .cf__label {
     font-family: var(--font-body);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
-    color: var(--color-text-subtle);
+    color: var(--color-text);
   }
 
   .cf input[type='text'],
@@ -271,13 +289,12 @@ const projectTypes = [
   .cf__select {
     width: 100%;
     font-family: var(--font-body);
-    /* 16px keeps iOS Safari from zooming when an input gains focus.
-       Drop to 15px once the viewport is comfortably wider than a phone. */
+    /* Keep iOS Safari from zooming on focus. */
     font-size: 16px;
     line-height: 1.5;
     color: var(--color-text);
     background-color: var(--color-bg);
-    border: 1px solid var(--color-border);
+    border: 1px solid color-mix(in srgb, var(--color-text-muted) 65%, var(--color-border));
     border-radius: var(--radius-md);
     padding: 14px 14px;
     transition: border-color 150ms, box-shadow 150ms;
@@ -291,7 +308,6 @@ const projectTypes = [
     .cf input[type='email'],
     .cf textarea,
     .cf__select {
-      font-size: 15px;
       padding: 12px 14px;
     }
   }
@@ -302,22 +318,17 @@ const projectTypes = [
     font-family: var(--font-body);
   }
 
-  .cf input::placeholder,
-  .cf textarea::placeholder {
-    color: var(--color-text-subtle);
-  }
-
   .cf input:focus-visible,
   .cf textarea:focus-visible,
   .cf__select:focus-visible {
-    outline: none;
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
     border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px var(--color-accent-dim);
   }
 
-  .cf input:invalid:not(:placeholder-shown),
-  .cf textarea:invalid:not(:placeholder-shown) {
-    border-color: rgba(239, 68, 68, 0.5);
+  .cf input:user-invalid,
+  .cf textarea:user-invalid {
+    border-color: var(--cf-error);
   }
 
   .cf__select-wrap {
@@ -338,22 +349,9 @@ const projectTypes = [
     pointer-events: none;
   }
 
-  /* Footer with submit + hint */
   .cf__footer {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    flex-wrap: wrap;
     margin-top: var(--space-2);
-  }
-
-  @media (max-width: 480px) {
-    .cf__footer {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: var(--space-3);
-    }
   }
 
   .cf__submit {
@@ -407,12 +405,13 @@ const projectTypes = [
 
   .cf__hint {
     font-family: var(--font-body);
-    font-size: 11px;
-    color: var(--color-text-subtle);
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--color-text-muted);
     line-height: 1.4;
   }
 
-  .cf__noscript {
+  .cf__fallback {
     padding: var(--space-3);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
@@ -421,25 +420,33 @@ const projectTypes = [
     line-height: 1.55;
   }
 
-  .cf__noscript a {
+  .cf__fallback a {
     color: var(--color-accent);
     text-decoration: underline;
     text-underline-offset: .15em;
   }
 
   .cf__status {
-    font-size: 13px;
+    font-size: 14px;
     color: var(--color-text-muted);
     line-height: 1.5;
     min-height: 0;
   }
 
+  .cf__status:empty { position: absolute; }
+
   .cf__status--error {
-    color: #EF4444;
+    color: var(--cf-error);
     padding: var(--space-3);
     border: 1px solid rgba(239, 68, 68, 0.25);
     background-color: rgba(239, 68, 68, 0.08);
     border-radius: var(--radius-md);
+  }
+
+  .cf__status :global(a) {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   /* Success state */
@@ -471,13 +478,6 @@ const projectTypes = [
     font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--color-text);
-    margin: 0;
-  }
-
-  .cf__done-text {
-    font-size: 15px;
-    color: var(--color-text-muted);
-    line-height: 1.5;
     margin: 0;
   }
 

@@ -1,22 +1,22 @@
 ---
 title: Advisor Platforms
-short: Advisor and customer portals for 50+ wealth and banking institutions on InvestCloud's multi-tenant framework
+short: I implemented advisor and client portals for more than 50 financial institutions on InvestCloud’s shared platform.
 category: Platform work
 keyFocus:
   - Multi-tenant frontend
-  - 0-to-production deploys at scale
-  - Per-institution adaptation
-role: Frontend implementation & design translation
+  - First production releases
+  - Institution-specific layouts and branding
+role: Frontend implementation and deployment
 period: Earlier
 status: Shipped to production
-scope: 50+ institutions, contributed-to or led 0-to-production
+scope: Contributed to or led first production releases across 50+ institutions
 facts:
   - label: Institutions
     value: '50+'
   - label: Named clients
-    value: Chase · Cetera · NW Mutual
+    value: Chase, Cetera, Northwestern Mutual
   - label: Engagement
-    value: 0 to production
+    value: Initial production releases
   - label: Implementation
     value: Hand-written CSS
 placeholder:
@@ -30,45 +30,35 @@ featured: false
 order: 5
 engagement: work
 company: InvestCloud
-roleShort: Frontend implementation & design translation
-coverCaption: Advisor Platforms · institution portal on the shared framework.
+roleShort: Frontend implementation
+coverImage: /images/financial-platforms/poster.webp
+coverAlt: InvestCloud case-study poster with public websites of Chase, Cetera, and Northwestern Mutual.
+coverWidth: 1600
+coverHeight: 1000
+coverCaption: Public websites of three institutions I worked with at InvestCloud.
 
-ogImage: /brand-system/open_graph/advisor_light.png
-ogAlt: Advisor Platforms / Moe Qadan
+ogImage: /og/financial-platforms.jpg
+ogAlt: Advisor and client portals at InvestCloud, with public brand references.
 ---
 
 ## The setting
 
-Wealth-management advisor and client portals built on InvestCloud's framework. I contributed to or led 0-to-production deploys across 50+ institutions, including Chase, Cetera, Northwestern Mutual, Voya, Silicon Valley Bank, East West Bank, and many more.
-
-One platform underneath; per-institution branding and content on top. Fifty-plus deploys on the same codebase.
+At InvestCloud, I contributed to or led the first production releases of advisor and client portals for more than 50 institutions. They included Chase, Cetera, Northwestern Mutual, Voya, Silicon Valley Bank, and East West Bank. The portals used a shared codebase, with each institution’s brand and content configured for its own users.
 
 ## Where the design work was
 
-The components came from upstream design teams that owned the Figma files and brand systems. The work was in the gap between Figma and a multi-tenant CMS that wasn't built around modern token systems.
+Design teams supplied the Figma files and brand guidelines. I translated those into the shared CMS using hand-written CSS. Where a layout had no matching component, I worked out what could be built with the existing structure and what needed local styles. Changes for one institution had to stay scoped to its portal.
 
-Most of the day-to-day was hand-written CSS implementing those handoffs at the institution level, without breaking the shared codebase underneath. That meant:
-
-- Reading the intent behind a Figma file, then reproducing it in a CMS that didn't always have a primitive for what was drawn.
-- Holding per-institution branding inside a system that wanted to enforce its own.
-- Keeping dense, data-heavy layouts readable across desktop, tablet, and mobile, often within design constraints authored mostly for one breakpoint.
-- Coordinating with design, product, and QA tightly enough that "this looks right in Figma" and "this works in production" stayed connected.
+Some handoffs covered a single viewport. During implementation I worked through how dense account and portfolio layouts would fit across desktop, tablet, and phone widths.
 
 ## Working with design
 
-The best portals came from design and implementation working together. The worst came from a one-way handoff.
-
-A good handoff names the constraints up front: which spacings are token-backed, which states are designed, and where the system can flex. A bad handoff is just a frame.
-
-Most of the work was reproducing the design; the rest was closing gaps the handoff didn't see.
+I worked with design, product, and QA on the details a static frame left open. We discussed when to follow the platform’s existing spacing, which states needed a design, and where the layout could flex. We checked those decisions on the working portal before it shipped.
 
 ## What the platforms supported
 
-- Portfolio management
-- Advisor and client interaction
-- Onboarding and lifecycle workflows
-- Multi-account and multi-role environments
+Advisors and clients used the portals for portfolio management, onboarding, and account servicing. The layouts had to accommodate people with different roles and multiple accounts.
 
 ## Takeaway
 
-Working across many institutions taught me to read what a design team meant and what the system could support. Both skills have stayed useful.
+I still use that habit at [MagTek](/work/magtek-platform/). When a design lands, I check what the shared framework already supports before I decide what needs to change.

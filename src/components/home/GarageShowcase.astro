@@ -1,13 +1,6 @@
 ---
-// The Garage — the car apps showcase for the three mobile apps.
-// CarSpotter is the hero (largest, lime arcade, the best-designed card);
-// VINly + ChatOBD2 sit below as a brand-accented 2-up. Energetic, warm/dark,
-// automotive — deliberately "these are mine," the opposite of the corporate
-// Experience wall that follows it.
-//
-// CarSpotter + VINly cards are <article>s with a stretched case-study link
-// (::after covers the card) so the App Store badge and site link can be
-// real anchors without nesting <a> inside <a>.
+// Shipped apps use a stretched case-study link so App Store and site links
+// can remain separate anchors.
 import AppStoreBadge from '@/components/AppStoreBadge.astro';
 import CarSpotterWall from '@/components/carspotter/CarSpotterWall.astro';
 import { getCollection } from 'astro:content';
@@ -18,8 +11,11 @@ import { getCollection } from 'astro:content';
 // src/content/build/car-spotter.mdx, which is also what the case study, the
 // work index, About, Approach and the next-project link read. Change it there
 // or not at all.
-const carSpotter = (await getCollection('build')).find(p => p.slug === 'car-spotter');
+const projects = await getCollection('build', ({ data }) => !data.draft);
+const carSpotter = projects.find(p => p.slug === 'car-spotter');
 const cs = carSpotter?.data;
+const permitPath = projects.find(p => p.slug === 'permit-path')?.data;
+const obdReader = projects.find(p => p.slug === 'obd-reader')?.data;
 
 // The responsive ladder is addressed by base path (`…-640.webp`, `…-960.webp`).
 const stripWidth = (path?: string) => path?.replace(/-\d+\.webp$/, '');
@@ -27,7 +23,7 @@ const stripWidth = (path?: string) => path?.replace(/-\d+\.webp$/, '');
 const apps = {
   carspotter: {
     href: '/work/car-spotter',
-    appStore: cs?.appStoreUrl ?? 'https://apps.apple.com/app/carspotter-daily-car-game/id6777868215',
+    appStore: cs?.appStoreUrl,
     site: cs?.siteUrl ?? 'https://carspottergame.com',
     siteLabel: new URL(cs?.siteUrl ?? 'https://carspottergame.com').hostname,
     // Fallbacks point at the current poster, not a retired identity's artwork.
@@ -43,21 +39,15 @@ const apps = {
     appStore: 'https://apps.apple.com/us/app/vinly-buyer-reports/id6774041303',
     site: 'https://vinly.dev',
     siteLabel: 'vinly.dev',
-    poster: '/images/vinly/poster.webp',
+    poster: '/images/vinly/poster-768.webp',
+    posterSrcset: '/images/vinly/poster-480.webp 480w, /images/vinly/poster-768.webp 768w, /images/vinly/poster-1200.webp 1200w',
     alt: 'VINly portfolio poster: a warm cream layout headlined "Scan any VIN. Know the car." over two angled iPhones, one showing the app home with a Scan a VIN button, the other a free public-record report for a 2024 Ford F-150.',
-  },
-  chatobd2: {
-    href: '/work/chatobd2',
-    poster: '/images/chatobd2/poster.webp',
-    alt: 'ChatOBD2 portfolio poster. The headline "Your car is talking. ChatOBD-2 translates." in white and blue on a near-black engineering grid, beside the real app showing a live diagnosis of a P0420 catalyst fault on a 2010 Toyota Prius.',
   },
   elmulator: {
     href: '/work/elmulator',
     github: 'https://github.com/qadanm/elmulator',
     marketplace: 'https://github.com/marketplace/actions/elmulator',
     pypi: 'https://pypi.org/project/elmulator/',
-    poster: '/images/elmulator/poster.svg',
-    alt: 'elmulator portfolio poster. A dark blue terminal showing a green iOS OBD2 test run against a scripted ELM327, beside the elmulator wordmark.',
   },
   vinplain: {
     href: '/work/vinplain',
@@ -77,22 +67,11 @@ const apps = {
 <section class="garage" id="garage" aria-labelledby="garage-title">
   <div class="container-site garage__inner">
     <header class="garage__head">
-      <div class="garage__sxn">
-        <span class="q-cut" aria-hidden="true"></span>
-        <span class="q-eyebrow">Independent products</span>
-      </div>
-      <h2 class="garage__title" id="garage-title">Built around real questions.</h2>
-      <p class="garage__lede">
-        A daily spotting game, a free VIN scanner, and an AI diagnostic tool.
-        Designed and built solo, with two open-source libraries from the same
-        car projects.
-      </p>
+      <h2 class="garage__title" id="garage-title">Independent apps</h2>
     </header>
 
     {/* ── Hero: CarSpotter ─────────────────────────────────────────── */}
-    <article
-      class="garage__hero"
-    >
+    <article class="garage__hero" aria-labelledby="garage-carspotter-title">
 
       <div class="garage__hero-media">
         <picture class="garage__hero-picture">
@@ -122,21 +101,8 @@ const apps = {
         <CarSpotterWall rows={7} tile={96} mobileTile={64} />
         <span class="garage__hero-scrim" aria-hidden="true"></span>
         <div class="garage__hero-copy">
-        <div class="garage__hero-tags">
-          <a
-            class="garage__chip garage__chip--dl"
-            href={apps.carspotter.appStore}
-            target="_blank"
-            rel="noopener"
-            data-track="cta_click"
-            data-track-cta="garage-chip-download"
-            data-track-project="car-spotter"
-          >
-            Download now
-          </a>
-          <span class="garage__hero-kind">Independent product · iOS</span>
-        </div>
-        <h3 class="garage__hero-name">{apps.carspotter.name}</h3>
+        <span class="garage__hero-kind">iPhone and iPad</span>
+        <h3 class="garage__hero-name" id="garage-carspotter-title">{apps.carspotter.name}</h3>
         <p class="garage__hero-desc">{apps.carspotter.description}</p>
         <ul class="garage__spec">
           {apps.carspotter.chips.map(chip => (
@@ -150,13 +116,15 @@ const apps = {
           data-track-cta="garage-hero"
           data-track-project="car-spotter"
         >
-          Open the case study
+          Case study
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path d="M3 13L13 3M13 3H5M13 3v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </a>
         <div class="garage__store">
-          <AppStoreBadge href={apps.carspotter.appStore} height={40} project="car-spotter" cta="garage-appstore" />
+          {apps.carspotter.appStore && (
+            <AppStoreBadge href={apps.carspotter.appStore} height={40} project="car-spotter" cta="garage-appstore" />
+          )}
           <a
             class="garage__site"
             href={apps.carspotter.site}
@@ -176,34 +144,77 @@ const apps = {
       </div>
     </article>
 
-    {/* ── 2-up: VINly + ChatOBD2 ───────────────────────────────────── */}
+    {permitPath && (
+      <article class="garage__app garage__app--permitpath" aria-labelledby="garage-permitpath-title">
+        <div class="garage__app-media garage__permit-media">
+          <picture>
+            {permitPath.coverMobileImage && (
+              <source
+                media="(max-width: 879px)"
+                srcset={permitPath.coverMobileImage}
+                width={permitPath.coverMobileWidth}
+                height={permitPath.coverMobileHeight}
+              />
+            )}
+            <img
+              src={permitPath.coverImage}
+              alt={permitPath.coverAlt}
+              width={permitPath.coverWidth}
+              height={permitPath.coverHeight}
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
+        </div>
+        <div class="garage__app-body garage__permit-body">
+          <span class="garage__app-kind">iPhone and iPad</span>
+          <h3 class="garage__app-name" id="garage-permitpath-title">{permitPath.title}</h3>
+          <p class="garage__app-desc">{permitPath.cardDescription ?? permitPath.short}</p>
+          <a
+            href="/work/permit-path/"
+            class="garage__app-link garage__app-link--stretch"
+            aria-label="Read the PermitPath case study"
+            data-track="cta_click"
+            data-track-cta="garage-app"
+            data-track-project="permit-path"
+          >
+            Case study
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 13L13 3M13 3H5M13 3v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+          {permitPath.appStoreUrl && (
+            <div class="garage__store garage__store--app">
+              <AppStoreBadge href={permitPath.appStoreUrl} height={40} project="permit-path" cta="garage-appstore" />
+            </div>
+          )}
+        </div>
+      </article>
+    )}
+
+    {/* ── 2-up: VINly and OBD Reader ───────────────────────────────── */}
     <div class="garage__pair">
       <article
         class="garage__app garage__app--vinly"
       >
         <div class="garage__app-media">
-          <img src={apps.vinly.poster} alt={apps.vinly.alt} width="2560" height="1600" loading="lazy" decoding="async" />
+          <img
+            src={apps.vinly.poster}
+            srcset={apps.vinly.posterSrcset}
+            sizes="(min-width: 1280px) 542px, (min-width: 1200px) 550px, (min-width: 768px) calc(50vw - 50px), (min-width: 640px) calc(50vw - 34px), (min-width: 380px) calc(100vw - 48px), calc(100vw - 40px)"
+            alt={apps.vinly.alt}
+            width="2560"
+            height="1600"
+            loading="lazy"
+            decoding="async"
+          />
         </div>
         <div class="garage__app-body">
-          <div class="garage__app-tags">
-            <a
-              class="garage__chip garage__chip--dl"
-              href={apps.vinly.appStore}
-              target="_blank"
-              rel="noopener"
-              data-track="cta_click"
-              data-track-cta="garage-chip-download"
-              data-track-project="vinly"
-            >
-              Download now
-            </a>
-            <span class="garage__app-kind">Independent product · iOS</span>
-          </div>
+          <span class="garage__app-kind">iPhone</span>
           <h3 class="garage__app-name">VINly</h3>
           <p class="garage__app-desc">
-            Scan a VIN and see the car's public safety record free:
-            recalls, complaints, crash tests, fuel cost, and real listings
-            nearby. Out now on the App Store.
+            Scan a VIN for free recall, complaint, crash-test, and fuel cost data.
+            Then browse nearby listings for the same model.
           </p>
           <a
             href={apps.vinly.href}
@@ -237,49 +248,45 @@ const apps = {
         </div>
       </article>
 
-      <a
-        href={apps.chatobd2.href}
-        class="garage__app garage__app--chatobd"
-        data-track="cta_click"
-        data-track-cta="garage-app"
-        data-track-project="chatobd2"
-      >
-        <div class="garage__app-media">
-          <img src={apps.chatobd2.poster} alt={apps.chatobd2.alt} width="2560" height="1600" loading="lazy" decoding="async" />
-        </div>
-        <div class="garage__app-body">
-          <div class="garage__app-tags">
-            <span class="garage__chip garage__chip--inprogress">In QA</span>
-            <span class="garage__app-kind">Independent product · iOS</span>
+      {obdReader && (
+        <a
+          href="/work/obd-reader/"
+          class="garage__app garage__app--obd-reader"
+          data-track="cta_click"
+          data-track-cta="garage-app"
+          data-track-project="obd-reader"
+        >
+          <div class="garage__app-media">
+            <img
+              src={obdReader.coverImage}
+              srcset="/images/obd-reader/poster-480.webp 480w, /images/obd-reader/poster-960.webp 960w, /images/obd-reader/poster-wide.webp 1600w"
+              sizes="(min-width: 1280px) 542px, (min-width: 1200px) 550px, (min-width: 768px) calc(50vw - 50px), (min-width: 640px) calc(50vw - 34px), (min-width: 380px) calc(100vw - 48px), calc(100vw - 40px)"
+              alt=""
+              width="1600"
+              height="1000"
+              loading="lazy"
+              decoding="async"
+            />
           </div>
-          <h3 class="garage__app-name">ChatOBD2</h3>
-          <p class="garage__app-desc">
-            Your AI car mechanic. Plug in an OBD-II adapter, ask your car
-            anything, and get a real diagnosis in plain English.
-          </p>
-          <p class="garage__app-status">Currently in QA and field testing. Not yet publicly released.</p>
-          <span class="garage__app-link">
-            Case study
-            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M3 13L13 3M13 3H5M13 3v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </span>
-        </div>
-      </a>
+          <div class="garage__app-body">
+            <span class="garage__app-kind">{obdReader.status}</span>
+            <h3 class="garage__app-name">{obdReader.title}</h3>
+            <p class="garage__app-desc">{obdReader.cardDescription ?? obdReader.short}</p>
+            <span class="garage__app-link">
+              Case study
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 13L13 3M13 3H5M13 3v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </div>
+        </a>
+      )}
     </div>
 
     {/* ── Open source shelf: libraries and tools from the same work ── */}
     <section class="garage__shelf" aria-labelledby="garage-oss-title">
       <header class="garage__shelf-head">
-        <div class="garage__sxn">
-          <span class="q-cut" aria-hidden="true"></span>
-          <span class="q-eyebrow">Open source</span>
-        </div>
-        <h3 class="garage__shelf-title" id="garage-oss-title">Three open-source tools.</h3>
-        <p class="garage__shelf-lede">
-          Two libraries from the car apps and the router I built to stop
-          paying for tokens I had already committed to.
-        </p>
+        <h3 class="garage__shelf-title" id="garage-oss-title">Open-source tools</h3>
       </header>
 
       <div class="garage__shelf-list">
@@ -294,7 +301,7 @@ const apps = {
           <span class="garage__shelf-copy">
             <h4 class="garage__shelf-name">elmulator</h4>
             <span class="garage__shelf-desc">A scriptable ELM327 adapter for testing the car app's Bluetooth code in CI, without a car or adapter.</span>
-            <span class="garage__shelf-meta">Open source · Swift + Python · GitHub Action</span>
+            <span class="garage__shelf-meta">Swift + Python · GitHub Action</span>
           </span>
           <span class="garage__shelf-arrow" aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -314,7 +321,7 @@ const apps = {
           <span class="garage__shelf-copy">
             <h4 class="garage__shelf-name">vinplain</h4>
             <span class="garage__shelf-desc">The public record for a VIN in one typed call: recalls, complaints, crash ratings and fuel economy. No API key, no runtime dependencies.</span>
-            <span class="garage__shelf-meta">Open source · TypeScript · npm</span>
+            <span class="garage__shelf-meta">TypeScript · npm</span>
           </span>
           <span class="garage__shelf-arrow" aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -333,8 +340,8 @@ const apps = {
           <img src="/images/work-thumbs/smart-router.webp" alt="" width="480" height="300" loading="lazy" decoding="async" />
           <span class="garage__shelf-copy">
             <h4 class="garage__shelf-name">Smart Router</h4>
-            <span class="garage__shelf-desc">Prices a request against the subscription you bought, not a token list, so allowance that is about to expire gets spent first.</span>
-            <span class="garage__shelf-meta">Open source · TypeScript · MIT</span>
+            <span class="garage__shelf-desc">Routes OpenCode requests using the allowances and reset times of your subscriptions.</span>
+            <span class="garage__shelf-meta">TypeScript · MIT</span>
           </span>
           <span class="garage__shelf-arrow" aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -369,32 +376,6 @@ const apps = {
   .garage__inner { position: relative; z-index: 1; }
 
   /* ─── Section head ──────────────────────────────────────────────── */
-  .garage__sxn {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: var(--space-5);
-  }
-  .garage__sxn-label {
-    font-family: var(--font-body);
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--color-text);
-  }
-  .garage__sxn-rule {
-    flex: 1;
-    height: 1px;
-    background: linear-gradient(to right, rgba(var(--lime-rgb), 0.5), transparent);
-    min-width: 24px;
-    max-width: 520px;
-  }
-  .garage__sxn-meta {
-    font-family: var(--font-body);
-    font-size: 11px;
-    color: var(--color-text-subtle);
-    white-space: nowrap;
-  }
-
   .garage__head {
     max-width: 760px;
     margin-bottom: var(--space-10);
@@ -411,57 +392,6 @@ const apps = {
     color: var(--color-text);
     margin-bottom: var(--space-5);
   }
-  .garage__lede {
-    font-size: clamp(15px, 1.5vw, 17px);
-    line-height: 1.65;
-    color: var(--color-text-muted);
-    max-width: 56ch;
-  }
-
-  /* ─── Shared chips ──────────────────────────────────────────────── */
-  .garage__chip {
-    display: inline-flex;
-    align-items: center;
-    font-family: var(--font-body);
-    font-size: 10px;
-    font-weight: 600;
-    padding: 5px 10px;
-    /* 24px minimum touch height (WCAG 2.5.8); the 10px label cannot carry it. */
-    min-height: 24px;
-    border-radius: 9999px;
-    line-height: 1;
-  }
-  .garage__chip--flag {
-    color: #0B0C0E;
-    background: var(--lime);
-    box-shadow: 0 0 14px rgba(var(--lime-rgb), 0.35);
-  }
-  /* "Download now" — a real anchor, so it must clear the stretched case-study
-     link (::after, z-index 1) the same way the store row does, or the card
-     would swallow the click and send you to the case study instead. */
-  .garage__chip--dl {
-    position: relative;
-    z-index: 2;
-    color: #0B0C0E;
-    background: var(--lime);
-    box-shadow: 0 0 14px rgba(var(--lime-rgb), 0.35);
-    text-decoration: none;
-    transition: transform 0.16s ease, box-shadow 0.16s ease;
-  }
-  .garage__chip--dl:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 0 18px rgba(var(--lime-rgb), 0.55);
-  }
-  .garage__chip--dl:focus-visible {
-    outline: 2px solid var(--lime);
-    outline-offset: 2px;
-  }
-  .garage__chip--inprogress {
-    color: var(--color-text);
-    background: var(--color-bg-subtle);
-    border: 1px solid var(--color-border-strong);
-  }
-
   /* ─── Hero card: CarSpotter ─────────────────────────────────────── */
   .garage__hero {
     position: relative;
@@ -569,7 +499,6 @@ const apps = {
     background: rgba(12, 12, 14, 0.86);
   }
 
-  .garage__hero-tags { display: flex; align-items: center; gap: 10px; }
   .garage__hero-kind {
     font-family: var(--font-body);
     font-size: 11px;
@@ -667,7 +596,7 @@ const apps = {
   .garage__site svg { transition: transform 240ms var(--ease-out); }
   .garage__site:hover svg { transform: translate(2px, -2px); }
 
-  /* ─── 2-up: VINly + ChatOBD2 ────────────────────────────────────── */
+  /* ─── 2-up: VINly and OBD Reader ────────────────────────────────── */
   .garage__pair {
     display: grid;
     grid-template-columns: 1fr;
@@ -698,7 +627,39 @@ const apps = {
     will-change: transform;
   }
   .garage__app--vinly { --g-accent: #EA580C; --g-rgb: 234, 88, 12; }
-  .garage__app--chatobd { --g-accent: #3B82F6; --g-rgb: 59, 130, 246; }
+  .garage__app--obd-reader { --g-accent: #3B82F6; --g-rgb: 59, 130, 246; }
+  .garage__app--permitpath {
+    --g-accent: #4A6022;
+    --g-rgb: 99, 126, 46;
+    margin-top: var(--space-5);
+  }
+  :global([data-theme="dark"]) .garage__app--permitpath {
+    --g-accent: #D8EA6A;
+    --g-rgb: 216, 234, 106;
+  }
+  .garage__permit-media.garage__app-media,
+  .garage__permit-media.garage__app-media img { background: #101A15; }
+  .garage__permit-media.garage__app-media { aspect-ratio: 4 / 3; }
+  .garage__permit-body .garage__app-desc { flex: none; max-width: 42ch; }
+  @media (min-width: 720px) {
+    .garage__app--permitpath {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+      align-items: center;
+    }
+    .garage__permit-media.garage__app-media {
+      width: 100%;
+      min-width: 0;
+      align-self: stretch;
+      border-bottom: 0;
+      border-right: 1px solid var(--color-border);
+    }
+    .garage__permit-body { padding-inline: clamp(20px, 4vw, 48px); }
+  }
+  @media (min-width: 880px) {
+    .garage__app--permitpath { margin-top: var(--space-8); }
+    .garage__permit-media.garage__app-media { aspect-ratio: 16 / 10; }
+  }
 
   .garage__app:hover {
     transform: translateY(-4px);
@@ -729,16 +690,11 @@ const apps = {
     padding: var(--space-5) var(--space-5) var(--space-6);
     flex: 1;
   }
-  .garage__app-tags { display: flex; align-items: center; gap: 9px; }
   .garage__app-kind {
     font-family: var(--font-body);
     font-size: 10px;
     color: var(--color-text-subtle);
   }
-  .garage__app--vinly .garage__app-tags .garage__chip--flag,
-  .garage__app--vinly .garage__app-tags .garage__chip--dl { background: #C2410C; color: #FFF7ED; box-shadow: 0 0 14px rgba(194, 65, 12, 0.35); }
-  .garage__app--vinly .garage__app-tags .garage__chip--dl:hover { box-shadow: 0 0 18px rgba(234, 88, 12, 0.55); }
-  .garage__app--vinly .garage__app-tags .garage__chip--dl:focus-visible { outline-color: #EA580C; }
   .garage__app-name {
     font-family: var(--font-display);
     font-size: clamp(26px, 3.4vw, 34px);
@@ -796,13 +752,6 @@ const apps = {
     line-height: 1.1;
     color: var(--color-text);
     margin-bottom: var(--space-3);
-  }
-
-  .garage__shelf-lede {
-    font-size: 14px;
-    line-height: 1.6;
-    color: var(--color-text-muted);
-    max-width: 60ch;
   }
 
   .garage__shelf-list {
@@ -889,13 +838,7 @@ const apps = {
   }
 
   @media (max-width: 639px) {
-    .garage__chip--dl,
-    .garage__site {
-      min-height: 44px;
-    }
-    .garage__chip--dl {
-      padding-inline: 14px;
-    }
+    .garage__site { min-height: 44px; }
   }
 
   @media (prefers-reduced-motion: reduce) {

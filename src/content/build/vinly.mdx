@@ -38,7 +38,11 @@ placeholder:
 featured: true
 order: 2
 roleShort: Product design, engineering & founding
-coverCaption: VINly · public-record report and on-device VIN reading.
+coverImage: /images/vinly/poster.webp
+coverAlt: VINly app screens show where to scan a VIN and the public safety record for a Ford F-150.
+coverWidth: 2560
+coverHeight: 1600
+coverCaption: The VINly scan screen and a public-record report.
 
 ogImage: /brand-system/open_graph/vinly_light.png
 ogAlt: VINly / Moe Qadan
@@ -46,42 +50,30 @@ ogAlt: VINly / Moe Qadan
 
 ## The ninety seconds before a seller reply
 
-A used car is an expensive purchase with an unknown history. Most buyers guess: three tabs, half a forum thread, and an offer they can't defend.
-
-The information already exists and it is already free. Every recall, every owner complaint, every crash test is published by the federal government. It is locked behind interfaces nobody wants to use, indexed by a VIN nobody wants to type, and scattered across agencies that do not talk to each other. The information exists, but it is hard to use before you message the seller.
+Before I message a seller, I want to know about open recalls and what owners have reported about that model year. Federal agencies publish that data for free, along with crash-test ratings and fuel economy. Looking it up means starting with a 17-character VIN and visiting several sites.
 
 ## What VINly does
 
-Point the camera at the VIN, on the door jamb or the dashboard or the paperwork, and VINly reads it. Then it returns that car's public record: open recalls, what owners have complained about, crash-test ratings, real yearly fuel cost, and how this model year compares to the ones on either side of it. When you are ready to shop, it shows real listings for that model near you, with photos, prices, and a link to the dealer.
-
-Free, with no account, subscription, or ads.
+Point your camera at the VIN on a door jamb, dashboard, or paperwork. VINly checks recalls, owner complaints, crash-test ratings, and estimated yearly fuel cost, then compares the car with adjacent model years. It also shows nearby listings with photos, prices, and dealer links. The app is free, with no account, subscription, or ads.
 
 ## The VIN is the starting point
 
-Every screen starts with the VIN.
+I validate the 17-character VIN on the device before making a lookup. A VIN excludes I, O, and Q to avoid confusion with 1 and 0. In VINly’s validation, the ninth character has to match the ISO 3779 check digit calculation. A failed check stops the lookup and asks the user to check the VIN.
 
-A VIN is 17 characters. It deliberately excludes I, O and Q so they cannot be confused with 1 and 0, and it carries a check digit in the ninth position. The check digit is the core of the product. Every VIN, however it arrives, is validated against ISO 3779 arithmetic on the device before a single request goes out. A misread fails closed. The app would rather say it could not read the VIN than look up the wrong car.
-
-Reading it happens two ways, both on the phone. The door-jamb barcode is decoded by the system scanner. When there is no barcode, the camera photographs the VIN text and Apple's Vision framework reads the characters. The recognizer hands back raw text and nothing else; a shared engine finds the 17-character windows in it, repairs a single OCR confusion only when the check digit proves the repair correct, and throws away the rest.
+The system scanner can read a door-jamb barcode. For printed VINs, Apple’s Vision framework reads the text from a photo. The shared engine finds candidate VINs in that text and only accepts a single-character OCR correction if it passes the check digit.
 
 ## What it refuses to claim
 
-VINly only reports public safety data.
+The report covers public safety data. Accident records, title and lien checks, and odometer verification fall outside that scope. The report says so, and I left `carfax` and `history` out of the app’s search keywords.
 
-It is not a vehicle-history report. There is no accident record, no title or lien check, no odometer verification. It reports what the government publishes, which is safety data, not provenance. It says so on the page and keeps `carfax` and `history` out of its own keywords, at a real cost in search traffic.
+VINly uses thresholds when displaying recall counts and reads injury and fire mentions as a share of total complaints. If there’s no crash-test rating, the report shows *Not rated*.
 
-It also avoids alarm. Two open recalls is ordinary, so recall counts are read against calm thresholds. Injury and fire mentions are normalized against total complaint volume, so a popular model is not penalized for being popular. Where the data is missing the app says *Not rated*, rather than showing a dash.
+<span id="nothing-leaves-the-phone" style="display:block;scroll-margin-top:var(--header-h)"></span>
 
-## Nothing leaves the phone
+## VIN photos stay on the phone
 
-An earlier version sent VIN photos to a server, where a vision model read the characters and handed back text.
-
-It worked, but it was wrong. It cost money on every scan of a free product. It needed a network round trip while the user was standing in a parking lot with one bar. And it forced a *Photos* disclosure in App Privacy for something the phone could do by itself. Apple's Vision framework does the same job on-device for nothing, offline, and privately. The photo never leaves the device, and the privacy disclosure is one line.
-
-The same rule applies to the backend. API keys stay in Edge Function secrets, not the app bundle. I delete unused functions; an unauthenticated endpoint with an API key is a bill waiting to happen.
+An early version sent VIN photos to a server for recognition. That added a network round trip, a cost per scan, and a Photos disclosure in the App Store. Now Apple’s Vision framework reads the photo offline on the device, and the public-record lookup uses the validated VIN. API keys stay in Supabase Edge Function secrets.
 
 ## One person, end to end
 
-The design, the iOS app, the shared research engine, the Supabase backend, and the marketing site are one person's work.
-
-The engine is the part worth pointing at. VIN validation, recall thresholds, complaint normalization, and year-over-year comparison live in one TypeScript package that both the app and vinly.dev import. The website and the phone return the same verdict about the same car because they run the same code.
+I designed and built the iOS app, Supabase backend, and website. The app and vinly.dev import the same TypeScript package for VIN validation, recall thresholds, complaint rates, and year-over-year comparisons.

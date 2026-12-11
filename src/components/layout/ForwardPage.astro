@@ -1,0 +1,28 @@
+---
+interface Props {
+  destination: string;
+  label: string;
+  retired?: boolean;
+}
+
+const { destination, label, retired = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{label} · Qadan</title>
+    {retired
+      ? <meta name="robots" content="noindex,follow" />
+      : <link rel="canonical" href={new URL(destination, Astro.site).href} />}
+    <meta http-equiv="refresh" content={`0;url=${destination}`} />
+  </head>
+  <body>
+    <main>
+      <h1>Continue to {label}</h1>
+      <p><a href={destination}>{label}</a></p>
+    </main>
+  </body>
+</html>

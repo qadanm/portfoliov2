@@ -4,10 +4,11 @@ import PortfolioLogo from '@/components/brand/PortfolioLogo.astro';
 const year = new Date().getFullYear();
 
 const links = [
-  { href: 'https://linkedin.com/in/mqadan', label: 'LinkedIn', external: true },
-  { href: 'https://github.com/qadanm', label: 'GitHub', external: true },
-  { href: 'mailto:moe@qadan.co', label: 'Email', external: false },
+  { href: 'https://linkedin.com/in/mqadan', label: 'LinkedIn' },
+  { href: 'https://github.com/qadanm', label: 'GitHub' },
 ];
+
+const pathname = Astro.url.pathname.replace(/\/$/, '');
 
 const sitemap = [
   { href: '/work/', label: 'Work' },
@@ -20,14 +21,8 @@ const sitemap = [
 
 <footer class="site-footer">
   <div class="container-site footer-inner">
-    {/* Closing mark — the large Qadan wordmark. Acts as the final
-        editorial signature for the page. */}
     <div class="footer-mark">
       <PortfolioLogo variant="wordmark" />
-      <p class="footer-tagline">
-        Full-time UX developer at MagTek.<br />
-        Apps and websites, mostly about cars.
-      </p>
       <a
         href="mailto:moe@qadan.co"
         class="footer-email"
@@ -44,43 +39,40 @@ const sitemap = [
 
     <div class="footer-cols">
       <div class="footer-col">
-        <span class="footer-col-head">Sitemap</span>
-        <nav class="footer-col-list" aria-label="Sitemap">
+        <span id="footer-pages" class="footer-col-head">Pages</span>
+        <nav class="footer-col-list" aria-labelledby="footer-pages">
           {sitemap.map(item => (
-            <a href={item.href} class="footer-col-link">{item.label}</a>
+            <a href={item.href} class="footer-col-link" aria-current={pathname === item.href.slice(0, -1) ? 'page' : undefined}>{item.label}</a>
           ))}
         </nav>
       </div>
 
       <div class="footer-col">
-        <span class="footer-col-head">Elsewhere</span>
-        <nav class="footer-col-list" aria-label="External profiles">
+        <span id="footer-profiles" class="footer-col-head">Profiles</span>
+        <nav class="footer-col-list" aria-labelledby="footer-profiles">
           {links.map(link => (
             <a
               href={link.href}
-              class="footer-col-link footer-col-link--ext"
-              target={link.external ? '_blank' : undefined}
-              rel={link.external ? 'noopener noreferrer' : undefined}
+              class="footer-col-link"
+              target="_blank"
+              rel="noopener noreferrer"
               data-track="contact_click"
               data-track-channel={link.label.toLowerCase()}
               data-track-loc="footer"
             >
               {link.label}
-              {link.external && (
-                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-                  <path d="M3 1h6v6M9 1 1 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              )}
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                <path d="M3 1h6v6M9 1 1 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
             </a>
           ))}
         </nav>
       </div>
 
       <div class="footer-col footer-col--colophon">
-        <span class="footer-col-head">Colophon</span>
+        <span class="footer-col-head">Site credits</span>
         <p class="footer-colophon">
-          Built with Astro &amp; hand-written CSS. Anybody, Inter,
-          &amp; Martian Mono.
+          Astro and hand-written CSS. Typeset in Anybody, Inter, and Martian Mono.
         </p>
       </div>
     </div>
@@ -88,10 +80,7 @@ const sitemap = [
 
   <div class="container-site footer-bottom">
     <span class="footer-copy">© {year} Moe Qadan</span>
-    <span class="footer-loc">
-      <span class="footer-loc-dot"></span>
-      Los Angeles, CA
-    </span>
+    <span class="footer-loc">Los Angeles, CA</span>
   </div>
 </footer>
 
@@ -141,16 +130,6 @@ const sitemap = [
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
-  }
-
-  .footer-tagline {
-    font-family: var(--font-display);
-    font-size: clamp(20px, 2vw, 24px);
-    font-weight: 400;
-    letter-spacing: -0.015em;
-    line-height: 1.3;
-    color: var(--color-text);
-    max-width: 36ch;
   }
 
   .footer-email {
@@ -220,7 +199,7 @@ const sitemap = [
 
   .footer-col-head {
     font-family: var(--font-body);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--color-text-subtle);
     padding-bottom: var(--space-2);
@@ -253,6 +232,12 @@ const sitemap = [
     transform: translateX(2px);
   }
 
+  .footer-col-link[aria-current] {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
   .footer-col-link svg {
     opacity: 0.5;
     transition: opacity 150ms;
@@ -279,25 +264,10 @@ const sitemap = [
     margin-top: var(--space-6);
   }
 
-  .footer-copy {
-    font-family: var(--font-body);
-    font-size: 11px;
-    color: var(--color-text-subtle);
-  }
-
+  .footer-copy,
   .footer-loc {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
     font-family: var(--font-body);
-    font-size: 11px;
+    font-size: 12px;
     color: var(--color-text-subtle);
-  }
-
-  .footer-loc-dot {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background-color: var(--color-text-subtle);
   }
 </style>

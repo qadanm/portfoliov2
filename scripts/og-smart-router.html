@@ -1,99 +1,62 @@
 <!doctype html>
-<html>
-<head>
+<html lang="en">
 <meta charset="utf-8">
-<title>og</title>
+<title>OpenCode Smart Router share card</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  * { box-sizing: border-box; }
+
   body {
-    width: 1200px; height: 675px; overflow: hidden; position: relative;
-    background:
-      radial-gradient(1050px 720px at 4% -30%, rgba(19, 78, 74, 0.9), transparent 68%),
-      radial-gradient(860px 640px at 108% 118%, rgba(8, 145, 178, 0.5), transparent 62%),
-      linear-gradient(155deg, #051512 0%, #072A26 52%, #06181F 100%);
+    width: 1200px;
+    height: 630px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 420px;
+    align-items: center;
+    gap: 54px;
+    margin: 0;
+    padding: 48px 68px;
+    background: radial-gradient(ellipse at 100% 90%, #143737, transparent 66%), #09191a;
+    color: #f3f8f6;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-    color: #fff;
     -webkit-font-smoothing: antialiased;
   }
-  .halo {
-    position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(700px 500px at 88% 58%, rgba(45, 212, 191, 0.16), transparent 66%);
+
+  .label {
+    margin: 0 0 30px;
+    color: #81d7c8;
+    font: 600 18px ui-monospace, Menlo, monospace;
+    letter-spacing: .08em;
+    text-transform: uppercase;
   }
-  .brand {
-    position: absolute; left: 70px; top: 64px; display: flex; align-items: center; gap: 16px;
+
+  h1 {
+    margin: 0;
+    font-size: 77px;
+    line-height: 1;
+    letter-spacing: -.052em;
   }
-  .mark { width: 46px; height: 46px; }
-  .brand .wm .n { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
-  .brand .wm .s { font-size: 13px; letter-spacing: 0.3em; color: #7EDDD2; font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-top: 2px; }
-  .headline { position: absolute; left: 66px; top: 190px; }
-  .headline .l {
-    font-size: 82px; font-weight: 800; letter-spacing: -0.045em; line-height: 1.07;
+
+  .description {
+    max-width: 460px;
+    margin: 24px 0 0;
+    color: #bfdbd5;
+    font-size: 29px;
+    line-height: 1.3;
   }
-  .headline .l.acc { color: #40E8D0; }
-  .sub { position: absolute; left: 70px; top: 448px; font-size: 28px; font-weight: 500; color: #C9E7E0; letter-spacing: -0.012em; }
-  .sub b { color: #fff; font-weight: 650; }
-  .chiprow { position: absolute; left: 70px; bottom: 38px; display: flex; gap: 14px; align-items: center; }
-  .chip {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    background: rgba(15, 118, 110, 0.32); border: 2px solid rgba(64, 232, 208, 0.75);
-    color: #D8FFF6; border-radius: 999px; padding: 11px 24px;
-    font-size: 22px; font-weight: 600; letter-spacing: -0.01em;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #17171b;
+    border: 1px solid #507471;
+    border-radius: 15px;
+    box-shadow: 0 20px 50px #061315;
   }
-  .chip.ghost { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.28); color: #E7F4F1; }
-  .window {
-    position: absolute; right: 46px; top: 40px;
-    width: 400px; border-radius: 20px; overflow: hidden;
-    border: 2.5px solid rgba(94, 234, 212, 0.65);
-    box-shadow: 0 1px 0 rgba(255,255,255,0.14) inset, 0 34px 90px rgba(0, 0, 0, 0.62), 0 0 130px rgba(45, 212, 191, 0.24);
-  }
-  .window img { display: block; width: 100%; height: auto; }
-  .npmridgetop { position: absolute; left: 66px; top: 168px; width: 240px; height: 5px; border-radius: 3px;
-    background: linear-gradient(90deg, #2DD4BF, rgba(56, 189, 248, 0.4)); }
 </style>
-</head>
-<body>
-  <div class="halo"></div>
-  <div class="brand"><svg width="300" height="77.6" viewBox="0 0 340 88" role="img" aria-label="OpenCode Smart Router">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0f766e"/>
-      <stop offset="100%" stop-color="#0891b2"/>
-    </linearGradient>
-  </defs>
-  <style>
-    .word { fill: #fafafa; }
-    .sub  { fill: #8fd5c9; }
-    
-      .sub  { fill: #a1a1aa; }
-    }
-  </style>
-  <g fill="none" stroke="url(#g)" stroke-width="3.2" stroke-linecap="round">
-    <path d="M14 44h22"/>
-    <path d="M36 44c10 0 12-22 22-22h14"/>
-    <path d="M36 44c10 0 12 22 22 22h14"/>
-    <path d="M36 44h36"/>
-  </g>
-  <circle cx="10" cy="44" r="4.6" fill="url(#g)"/>
-  <g fill="url(#g)">
-    <rect x="72" y="14" width="12" height="12" rx="3"/>
-    <rect x="72" y="38" width="12" height="12" rx="3"/>
-    <rect x="72" y="62" width="12" height="12" rx="3"/>
-  </g>
-  <text x="98" y="40" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="25" font-weight="700" class="word" letter-spacing="-0.6">smart router</text>
-  <text x="99" y="60" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="500" class="sub" letter-spacing="1.1">FOR OPENCODE</text></svg></div>
-  <div class="npmridgetop"></div>
-  <div class="headline">
-    <div class="l">Routes by</div>
-    <div class="l" style="color:#fff">your plan,</div>
-    <div class="l acc">not a price list.</div>
-  </div>
-  <div class="sub"><b>Self-healing</b> model routing for OpenCode.</div>
-  <div class="chiprow">
-    <span class="chip">npm v0.4.0 · MIT</span>
-    <span class="chip ghost">759 tests</span>
-  </div>
-  <div class="window">
-    <img src="panelcrop3.png" alt="">
-  </div>
-</body>
+<section>
+  <p class="label">Open-source plugin</p>
+  <h1>OpenCode<br>Smart Router</h1>
+  <p class="description">Model routing by subscription allowance.</p>
+</section>
+<img src="panel.webp" alt="The router’s decision panel with its chosen model, reasons, and allowance reading.">
 </html>
