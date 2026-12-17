@@ -6,6 +6,7 @@ import PlatformArtifact from '@/components/artifacts/PlatformArtifact.astro';
 import CarSpotterArtifact from '@/components/artifacts/CarSpotterArtifact.astro';
 import ElmulatorArtifact from '@/components/artifacts/ElmulatorArtifact.astro';
 import VinplainPoster from '@/components/artifacts/VinplainPoster.astro';
+import WayhearthPoster from '@/components/artifacts/WayhearthPoster.astro';
 import ReadingProgress from '@/components/ReadingProgress.astro';
 import CarSpotterPicture from '@/components/work/CarSpotterPicture.astro';
 import CarSpotterWall from '@/components/carspotter/CarSpotterWall.astro';
@@ -265,7 +266,9 @@ const categoryKey = projectCategoryKey(data.category);
       <figure class="q-evidence cs__evidence" transition:name={`project-cover-${project.slug}`}>
         <div class="q-evidence__media cs__cover">
 
-        {project.slug === 'vinplain' && !data.coverImage ? (
+        {project.slug === 'wayhearth' ? (
+          <WayhearthPoster />
+        ) : project.slug === 'vinplain' && !data.coverImage ? (
           <div class="cs__cover-poster">
             <VinplainPoster label={data.coverAlt ?? data.title} />
           </div>
@@ -1690,6 +1693,7 @@ const categoryKey = projectCategoryKey(data.category);
   .cs--vinly               { --plane: #EA580C; --ink: #1A120B; }  /* VinlyArtifact */
   .cs--obd-reader          { --plane: #6CA4EE; --ink: #101C2B; }
   .cs--elmulator           { --plane: #0969DA; --ink: #FFFFFF; }  /* ElmulatorArtifact — GitHub blue; it ships on the Marketplace */
+  .cs--wayhearth           { --plane: #204938; --ink: #fbfbef; }
   .cs--vinplain            { --plane: #D7261E; --ink: #FFFFFF; }  /* vinplain — the public-record red */
   .cs--magtek-platform     { --plane: #1E40AF; --ink: #FFFFFF; }  /* PlatformArtifact */
   .cs--financial-platforms { --plane: #0E1A33; --ink: #FFFFFF; }

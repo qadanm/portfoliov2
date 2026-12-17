@@ -4,6 +4,8 @@ Source for [qadan.co](https://qadan.co) — selected work, case studies, approac
 
 The site is a static build. No CMS, no client-side framework, no template.
 
+[Wayhearth](https://qadan.co/work/wayhearth/) is a self-hosted planner for trips and guest stays. [Source and downloads](https://github.com/qadanm/wayhearth).
+
 ## Stack
 
 - **Astro 4** with MDX and content collections for case studies

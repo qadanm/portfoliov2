@@ -16,6 +16,7 @@ const carSpotter = projects.find(p => p.slug === 'car-spotter');
 const cs = carSpotter?.data;
 const permitPath = projects.find(p => p.slug === 'permit-path')?.data;
 const obdReader = projects.find(p => p.slug === 'obd-reader')?.data;
+const wayhearth = projects.find(p => p.slug === 'wayhearth')?.data;
 
 // The responsive ladder is addressed by base path (`…-640.webp`, `…-960.webp`).
 const stripWidth = (path?: string) => path?.replace(/-\d+\.webp$/, '');
@@ -290,6 +291,23 @@ const apps = {
       </header>
 
       <div class="garage__shelf-list">
+        {wayhearth && (
+          <a href="/work/wayhearth/" class="garage__shelf-item" data-track="cta_click"
+            data-track-cta="garage-oss" data-track-project="wayhearth">
+            <img src="/images/work-thumbs/wayhearth.webp" alt="" width="480" height="300" loading="lazy" decoding="async" />
+            <span class="garage__shelf-copy">
+              <h4 class="garage__shelf-name">{wayhearth.title}</h4>
+              <span class="garage__shelf-desc">{wayhearth.short}</span>
+              <span class="garage__shelf-meta">TypeScript · MIT</span>
+            </span>
+            <span class="garage__shelf-arrow" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M3 13L13 3M13 3H5M13 3v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </a>
+        )}
+
         <a
           href={apps.elmulator.href}
           class="garage__shelf-item"

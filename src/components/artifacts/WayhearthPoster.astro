@@ -1,0 +1,62 @@
+<div class="wayhearth-poster" role="img" aria-label="Wayhearth. Private trip plans and guest guides. An open stone doorway leads to a lake.">
+  <picture aria-hidden="true">
+    <img src="/images/wayhearth/doorway.webp"
+      srcset="/images/wayhearth/doorway-768.webp 768w, /images/wayhearth/doorway.webp 1448w"
+      sizes="(min-width: 1280px) 1120px, 100vw"
+      width="1448" height="1086" alt="" fetchpriority="high" />
+  </picture>
+  <div class="wayhearth-poster__type" aria-hidden="true">
+    <img src="/images/wayhearth/lockup.svg" width="105" height="24" alt="" />
+    <p>Private trip plans<br />and guest guides.</p>
+  </div>
+</div>
+
+<style>
+  .wayhearth-poster {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    color: #fbfbef;
+    background: #142e26;
+    container-type: inline-size;
+  }
+  .wayhearth-poster picture, .wayhearth-poster picture img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .wayhearth-poster picture img { object-fit: cover; object-position: center 52%; }
+  .wayhearth-poster__type {
+    position: absolute;
+    inset-inline-start: 7%;
+    inset-block-start: 20%;
+  }
+  .wayhearth-poster__type img {
+    display: block;
+    width: min(43cqi, 440px);
+    height: auto;
+  }
+  .wayhearth-poster__type p {
+    font-family: var(--font-sans, sans-serif);
+    color: #f2ead4;
+    font-size: clamp(15px, 2.7cqi, 31px);
+    line-height: 1.4;
+    margin: .8em 0 0 .75cqi;
+  }
+  @media (max-width: 560px) {
+    .wayhearth-poster { aspect-ratio: 4 / 5; }
+    .wayhearth-poster picture { inset-block: 18% 0; height: auto; }
+    .wayhearth-poster picture::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(#142e26, #142e26cc 12%, transparent 43%);
+    }
+    .wayhearth-poster picture img { object-position: 68% 52%; }
+    .wayhearth-poster__type { inset-block-start: 8%; }
+    .wayhearth-poster__type img { width: 56cqi; }
+    .wayhearth-poster__type p { margin-block-start: .5em; }
+  }
+</style>
