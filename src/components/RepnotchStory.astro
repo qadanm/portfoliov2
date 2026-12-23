@@ -1,0 +1,63 @@
+---
+interface Props { scene: 'machine' | 'workout' | 'save' }
+const { scene } = Astro.props;
+const base = '/images/repnotch/';
+const states = scene === 'machine' ? [
+  ['Recognized', 'active-known', 'Seat 4', 'Riverside · Near window', 'The last two sets were 50 lb × 12. With enough reps left, the next pin on this stack is 55 lb.', 'Leg press with seat 4, the last two sets and an editable 55 lb suggestion.'],
+  ['Unidentified', 'active-unknown', 'Blank load', 'A different leg press', 'I can type the weight I actually used and keep moving. This set stays separate from the machine by the window.', 'Leg press with no identified machine, a blank load and a disabled log button.']
+] : [
+  ['On device', 'sync-pending', 'Waiting', '1 workout in the queue', 'The phone has a copy. I can check the save status before trying again. A second start button here would make it too easy to duplicate the session.', 'Today shows a workout saved on this device and the Review sync action.'],
+  ['Confirmed', 'sync-confirmed', 'Saved', '1 partial workout', 'Once the server confirms the save, I can open the session in History. Finishing early keeps the sets I did.', 'Today confirms a partial workout and offers View session.']
+];
+---
+{scene === 'workout' ? (
+  <figure class="rn-film">
+    <video controls playsinline preload="none" width="390" height="844" aria-label="A sample workout in Repnotch" poster={base+'p7-today-first-390.png'} src={base+'workout.mp4'}>
+      <track default kind="captions" srclang="en" label="English" src={base+'workout.vtt'} />
+    </video>
+    <figcaption>
+      <span class="rn-kicker">49 seconds · Web beta</span>
+      <span class="rn-lead">One set, one correction, one ride.</span>
+      <span class="rn-small">A production build with a sample account. The video is silent and captioned.</span>
+      <details><summary>Read the walkthrough</summary>
+        <span>At Riverside, I open the leg press by the window and log 55 lb. The rest timer starts. I move a busy station to the end and correct the first set to 11 reps. I save the partial workout, add 12 minutes on a bike and open History. There’s no distance or start time. In Progress I switch gyms to see a separate leg press with the same nickname. The last screen shows preferences and imports.</span>
+      </details>
+    </figcaption>
+  </figure>
+) : (
+  <fieldset class="rn-switch">
+    <legend>{scene === 'machine' ? 'Compare the same exercise on two machines' : 'Compare two stages of a save'}</legend>
+    {states.map(([label], i) => <input class={'rn-input rn-choice'+i} checked={i===0} type="radio" name={'rn-'+scene} id={'rn-'+scene+i} value={label} />)}
+    <div class="rn-tabs">{states.map(([label], i) => <label for={'rn-'+scene+i}>{label}</label>)}</div>
+    {states.map(([,file,title,meta,note,alt],i) => (
+      <div class={'rn-slide rn-slide'+i}>
+        <div class="rn-copy">
+          <span class="rn-kicker">{meta}</span><span class="rn-lead">{title}</span><span class="rn-small">{note}</span>
+        </div>
+        <img alt={alt} decoding="async" loading="lazy" width="390" height="844" src={base+'p7-'+file+'-390.png'} />
+      </div>
+    ))}
+  </fieldset>
+)}
+<style>
+  .rn-film,.rn-switch{container-type:inline-size;position:relative;margin:1.75rem 0;isolation:isolate;min-width:0;width:100%;padding:clamp(14px,3.2vw,36px);border:none;border-radius:20px;background:#e6e9df;color:#172d24;line-height:1.5}
+  .rn-switch legend,.rn-input{position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px;white-space:nowrap}
+  .rn-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:4px;border-radius:14px;background:#fffff7;margin:0 0 1.35rem;gap:4px}
+  .rn-tabs label{display:grid;place-items:center;cursor:pointer;min-height:46px;text-align:center;padding:6px;overflow-wrap:anywhere;font-size:clamp(.82rem,3.25cqi,1rem);font-weight:650;border-radius:11px}
+  .rn-choice0:checked~.rn-tabs label:first-child,.rn-choice1:checked~.rn-tabs label:last-child{background:#1b392d;color:white}
+  .rn-choice0:focus-visible~.rn-tabs label:first-child,.rn-choice1:focus-visible~.rn-tabs label:last-child{outline:3px solid #ac400d;outline-offset:2px}
+  .rn-choice0:checked~.rn-slide1,.rn-choice1:checked~.rn-slide0{display:none}
+  .rn-slide,.rn-film{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:clamp(20px,4vw,40px);align-items:center}
+  .rn-copy,.rn-film figcaption{display:grid;min-width:0;gap:1rem;color:inherit;padding:0;margin:0;text-align:left;font-style:normal}
+  .rn-slide img,.rn-film video{display:block;min-width:0;width:100%;height:auto;max-width:300px;justify-self:center;box-sizing:border-box;border:5px solid #17231d;border-radius:24px;margin:0;box-shadow:0 12px 22px #06160b22}
+  .rn-kicker{font-size:.82rem;font-weight:650;letter-spacing:.02em}
+  .rn-lead{font-size:clamp(1.75rem,6.4cqi,3.1rem);font-weight:680;letter-spacing:-.05em;line-height:1.05;overflow-wrap:anywhere}
+  .rn-small,.rn-film details{font-size:1rem;line-height:1.55}
+  .rn-film{background:#142e24;color:#fffaf0}
+  .rn-film video{border-color:#0a1711;background:#0a1711}
+  .rn-film .rn-kicker{color:#ffab81}
+  .rn-film summary{font-weight:650;cursor:pointer;padding-block:12px;text-decoration:underline;text-underline-offset:.22em}
+  @container(max-width:480px){.rn-slide{grid-template-columns:1fr}.rn-slide img{max-width:260px}.rn-copy{gap:.6rem}}
+  @media(max-width:650px){.rn-film{grid-template-columns:1fr}.rn-film video{max-width:260px}}
+  @media(forced-colors:active){.rn-choice0:checked~.rn-tabs label:first-child,.rn-choice1:checked~.rn-tabs label:last-child{border:3px solid Highlight}}
+</style>

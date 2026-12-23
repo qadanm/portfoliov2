@@ -16,6 +16,7 @@ const carSpotter = projects.find(p => p.slug === 'car-spotter');
 const cs = carSpotter?.data;
 const permitPath = projects.find(p => p.slug === 'permit-path')?.data;
 const obdReader = projects.find(p => p.slug === 'obd-reader')?.data;
+const repnotch = projects.find(p => p.slug === 'repnotch')?.data;
 const wayhearth = projects.find(p => p.slug === 'wayhearth')?.data;
 
 // The responsive ladder is addressed by base path (`…-640.webp`, `…-960.webp`).
@@ -291,6 +292,22 @@ const apps = {
       </header>
 
       <div class="garage__shelf-list">
+        {repnotch && (
+          <a href="/work/repnotch/" class="garage__shelf-item" data-track="cta_click"
+            data-track-cta="garage-oss" data-track-project="repnotch">
+            <img src="/images/work-thumbs/repnotch.webp" alt="" width="480" height="300" loading="lazy" decoding="async" />
+            <span class="garage__shelf-copy">
+              <h4 class="garage__shelf-name">{repnotch.title}</h4>
+              <span class="garage__shelf-desc">{repnotch.short}</span>
+              <span class="garage__shelf-meta">Self-hosted · MIT</span>
+            </span>
+            <span class="garage__shelf-arrow" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M3 13L13 3M13 3H5M13 3v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </a>
+        )}
         {wayhearth && (
           <a href="/work/wayhearth/" class="garage__shelf-item" data-track="cta_click"
             data-track-cta="garage-oss" data-track-project="wayhearth">
@@ -787,6 +804,19 @@ const apps = {
   @media (min-width: 1024px) {
     .garage__shelf-list {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 640px) {
+    .garage__shelf-item[data-track-project="repnotch"] {
+      grid-column: span 2;
+      grid-template-columns: clamp(160px, 19vw, 230px) minmax(0, 1fr) 18px;
+    }
+    .garage__shelf-item[data-track-project="repnotch"] img {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 8 / 5;
+      border-radius: 12px;
     }
   }
 
