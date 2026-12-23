@@ -1,11 +1,12 @@
 ---
 title: Repnotch
-short: A self-hosted training log that remembers the exact machine, seat and weight.
-summary: I prefer machines at the gym. I wanted to sit down, check the seat setting and see what I lifted last time. I built Repnotch around those few seconds before the first set.
+short: A free workout tracker for people who train on gym machines.
+summary: I prefer using machines at the gym. I built Repnotch to walk me through a routine, keep track of my sets and show me how my lifts change over time.
 category: Open source
 keyFocus:
   - One-handed logging
-  - Equipment identity
+  - Rest timers
+  - Workout history
   - Offline recovery
   - Self-hosting
 role: Product design, frontend and backend engineering
@@ -37,12 +38,12 @@ coverHeight: 900
 coverMobileImage: /images/repnotch/portrait.webp
 coverMobileWidth: 860
 coverMobileHeight: 1120
-coverAlt: Repnotch shows the leg press by the window with seat 4 and a 55 lb pin suggestion.
+coverAlt: Repnotch on a phone in the gym, ready to track a machine workout.
 coverCaption: The screen comes from the web beta with sample data. I used a generated gym scene for the campaign art.
 ogImage: /og/repnotch.jpg
-ogAlt: Same name. Different machine. Repnotch remembers which one you used.
-seoTitle: Repnotch, a machine-first training log
-seoDescription: How I adapted GymCoach into a free, self-hosted workout log with exact machine history, one-tap set logging and offline recovery. Try the interactive demo.
+ogAlt: Repnotch. Track your machine workouts.
+seoTitle: Repnotch, a workout tracker for gym machines
+seoDescription: Follow a machine routine, log weights and reps, time your rests and see your progress. Try Repnotch free in your browser or host it yourself.
 placeholder:
   from: '#0e2219'
   to: '#305548'
@@ -53,36 +54,36 @@ order: 2.1
 
 import RepnotchStory from '../../components/RepnotchStory.astro';
 
-## The leg press by the window
+## Track your machine workouts
 
-“Leg press, 50 pounds” sounds like a complete note until I walk into a different gym. The seat adjusts differently. The numbers on the stack jump by a different amount. Even my perfect nickname, “near window,” can describe both machines.
+I like having a routine I can repeat. What I don’t want to do between sets is scroll through old notes to find my last weight, switch to a timer and then figure out which machine comes next.
 
-I made the nickname a way to find a machine. Behind it, the gym and the individual piece of equipment determine which history comes back. If I’m unsure, I can leave the machine unidentified and type the load myself.
+I put all three jobs on one screen that changes as I train. My routine starts with eight machines and two sets on each. By the time I sit down at the first machine, I can see my seat setting, what I lifted last time and the weight I can try today.
 
-<RepnotchStory scene="machine" />
-
-In the first example, 55 lb is an actual pin on that stack. The last two sets met the progression rule, so Repnotch offers it and explains why. I can change it before I log. If the next pin is too large a jump, the app keeps the previous load.
+<RepnotchStory scene="routine" />
 
 ## One hand between sets
 
-I kept the routine small. Eight stations, two sets each. If someone’s using the next machine, **Do later** moves it behind the others. Undo brings it back. If I mistype a rep, I can correct that set while the rest clock keeps running.
+I designed the controls around what I can do with one thumb. On a phone-sized screen, starting the workout, logging a prefilled set and moving a busy machine to the end each took one tap in testing.
+
+**Do later** lets me keep going when someone’s on the next machine. If I enter the wrong number of reps, I can open **Recorded sets** and fix it while the rest timer runs.
 
 <RepnotchStory scene="workout" />
 
-On a 390-pixel-wide test viewport, starting a workout, logging a prefilled set and moving a busy station each took one tap. Correcting an earlier set took three taps plus typing. I kept the extra step for corrections so it’s clear which set I’m changing.
+## Progress from week to week
 
-I also took walking out of the daily plan. Walk, treadmill, bike and elliptical are optional. If I know I rode for twelve minutes, that’s enough to save. A blank distance stays blank.
+If I go from eight reps to twelve at the same weight, a chart of the weight alone misses that progress. I kept the reps and weight for every set so I can look back at a whole workout or follow one lift across visits.
+
+<RepnotchStory scene="progress" />
+
+If I finish with a walk or a few minutes on the treadmill, bike or elliptical, I can add that separately. Cardio is optional. A duration is enough to log it.
 
 ## When the signal drops
 
-My bigger concern was the moment **after** I tap Finish. The server might have received the workout even if the phone never got a response. I designed two different answers to “Did it save?”
-
-<RepnotchStory scene="save" />
-
-An open workout can keep going offline. The browser stores a pending save in IndexedDB with a stable operation ID. When the connection comes back, the app can check for the exact receipt or retry the same save. An offline cold start shows a generic page to keep account details private.
+I wanted to finish a workout even if the gym Wi-Fi cut out. An open session keeps working offline. The browser saves it in IndexedDB and shows when it’s still waiting to sync. If the connection drops just as I tap Finish, I can check whether the server received the workout before I try again.
 
 ## What I built on GymCoach
 
-I started from [GymCoach](https://github.com/qadanm/repnotch/blob/main/README.md#license-and-provenance) and kept its training foundation. I designed the Repnotch identity, built the machine workflow and equipment model, and connected the log to history, recovery and portable backups. I also put together the public demo so anyone can try the flow before running a server.
+I started with the open-source [GymCoach](https://github.com/qadanm/repnotch/blob/main/README.md#license-and-provenance) project. I designed Repnotch’s visual identity and built the machine routine, set logging, rest timer and progress views. I also made a standalone demo so anyone who trains on machines can try the routine without setting up a server.
 
-The [interactive sample](https://qadanm.github.io/repnotch/) needs no account. The [web app](https://github.com/qadanm/repnotch) is free to [run yourself](https://github.com/qadanm/repnotch/blob/main/docs/repnotch/self-host.md). I’m keeping it in beta while I verify it on physical phones and at the gym. The Apple Health and Watch projects are experimental.
+[Try a sample workout](https://qadanm.github.io/repnotch/) without an account, or [host Repnotch yourself](https://github.com/qadanm/repnotch/blob/main/docs/repnotch/self-host.md) for free. The web app is in beta. Testing on physical phones and at the gym is still ahead.
